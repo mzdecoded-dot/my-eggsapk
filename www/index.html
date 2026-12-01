@@ -1,0 +1,1090 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Egg Ledger</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Amiri+Quran&family=Scheherazade+New:wght@400;700&display=swap">
+<style>
+/* Layout: phone app shell at every width. Header, one view at a time (Home, Overview, Report, Themes, or a depositor's page), bottom tab bar. */
+:root{
+  --bg:#eef3ef;--surface:#ffffff;--sunk:#e5ede8;--ink:#0f2a22;--muted:#5d7167;--line:#d8e3dc;
+  --acc:#0e6b55;--acc-ink:#ffffff;--leaf:#1f8a5f;--rose:#c2415a;--desi:#b0641a;--farm:#2b72a6;
+  --head-bg:linear-gradient(135deg,#0a3f33,#0f6b55);--head-ink:#ffffff;
+  --display:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --body:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --num:"Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --r:14px;--nav:calc(66px + env(safe-area-inset-bottom,0px));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-mode]){
+  --bg:#09110e;--surface:#111b17;--sunk:#0b1411;--ink:#e9f1ed;--muted:#8fa69b;--line:#1f2e28;
+  --acc:#2fb58f;--acc-ink:#04140e;--leaf:#4cd29a;--rose:#ff7d8c;--desi:#f2a24c;--farm:#6db6e8;
+  --head-bg:linear-gradient(135deg,#0c1f19,#12352b);--head-ink:#f3efe0;color-scheme:dark}}
+:root[data-theme="dark"]:not([data-mode]){
+  --bg:#09110e;--surface:#111b17;--sunk:#0b1411;--ink:#e9f1ed;--muted:#8fa69b;--line:#1f2e28;
+  --acc:#2fb58f;--acc-ink:#04140e;--leaf:#4cd29a;--rose:#ff7d8c;--desi:#f2a24c;--farm:#6db6e8;
+  --head-bg:linear-gradient(135deg,#0c1f19,#12352b);--head-ink:#f3efe0;color-scheme:dark}
+:root[data-mode="midnight"]{--bg:#0b0f1a;--surface:#141b2d;--sunk:#0e1424;--ink:#eef2fb;--muted:#93a0bd;--line:#26314d;--acc:#f5c451;--leaf:#4fe0c0;--acc-ink:#1c1300;color-scheme:dark}
+:root[data-mode="forest"]{--bg:#08140f;--surface:#0f2119;--sunk:#0a1913;--ink:#ecf7f0;--muted:#8fb3a1;--line:#1f3a2e;--acc:#e7c35a;--leaf:#5ee6a8;--acc-ink:#1c1300;color-scheme:dark}
+:root[data-mode="royal"]{--bg:#0a0d1f;--surface:#131836;--sunk:#0d1129;--ink:#eef0ff;--muted:#9aa3d6;--line:#262d5c;--acc:#ffcf5c;--leaf:#6ec8ff;--acc-ink:#1c1300;color-scheme:dark}
+:root[data-mode="sunset"]{--bg:#150d0b;--surface:#24150f;--sunk:#1b100c;--ink:#fbefe6;--muted:#c4a595;--line:#43281c;--acc:#ffb347;--leaf:#ff8f6b;--acc-ink:#1c1300;color-scheme:dark}
+:root[data-mode="plum"]{--bg:#130b1a;--surface:#1f1229;--sunk:#170e20;--ink:#f6ecfb;--muted:#b79fc9;--line:#3a2450;--acc:#ffc861;--leaf:#c98bff;--acc-ink:#1c1300;color-scheme:dark}
+:root[data-mode="ocean"]{--bg:#06151c;--surface:#0c2530;--sunk:#081c25;--ink:#e8f6fb;--muted:#85b2c2;--line:#15404f;--acc:#ffd166;--leaf:#4cd9e6;--acc-ink:#1c1300;color-scheme:dark}
+:root[data-mode="graphite"]{--bg:#121212;--surface:#1c1c1e;--sunk:#151517;--ink:#f2f2f2;--muted:#9a9aa2;--line:#2e2e33;--acc:#e8c15a;--leaf:#6fd6b5;--acc-ink:#1c1300;color-scheme:dark}
+:root[data-mode="amoled"]{--bg:#000000;--surface:#0c0c0c;--sunk:#050505;--ink:#f5f5f5;--muted:#8d8d95;--line:#222222;--acc:#f5c451;--leaf:#4fe0c0;--acc-ink:#1c1300;color-scheme:dark}
+:root[data-mode="light"]{--bg:#f4f1e9;--surface:#ffffff;--sunk:#f1ede2;--ink:#1d2433;--muted:#667089;--line:#ddd6c5;--acc:#b7791f;--leaf:#0f9d84;--acc-ink:#ffffff;color-scheme:light}
+:root[data-mode="l-mint"]{--bg:#eef7f3;--surface:#ffffff;--sunk:#e6f1ec;--ink:#14291f;--muted:#5d7a6b;--line:#cfe3d9;--acc:#0b8f6d;--leaf:#a1740f;--acc-ink:#ffffff;color-scheme:light}
+:root[data-mode="l-sky"]{--bg:#eef4fb;--surface:#ffffff;--sunk:#e5edf8;--ink:#14233a;--muted:#5f6f8c;--line:#d2dded;--acc:#1672c4;--leaf:#0f9d84;--acc-ink:#ffffff;color-scheme:light}
+:root[data-mode="l-rose"]{--bg:#fbf0f1;--surface:#ffffff;--sunk:#f6e7e9;--ink:#2e1a1f;--muted:#8a6670;--line:#ecd5d9;--acc:#b0306a;--leaf:#0f9d84;--acc-ink:#ffffff;color-scheme:light}
+:root[data-mode="gold"]{--bg:#0c0c0e;--surface:#16161a;--sunk:#101013;--ink:#f3eee0;--muted:#a8a190;--line:#2b2a2e;--acc:#d9b44a;--leaf:#5ccf98;--acc-ink:#1a1300;color-scheme:dark}
+:root[data-mode="l-classic"]{--bg:#f8f5ec;--surface:#fffdf8;--sunk:#efeadb;--ink:#1c2230;--muted:#6a675c;--line:#e4dcc6;--acc:#b58a2c;--leaf:#2e7d5b;--acc-ink:#241a04;color-scheme:light}
+:root[data-mode="l-lavender"]{--bg:#f3f0fb;--surface:#ffffff;--sunk:#ebe6f7;--ink:#231c3a;--muted:#6f6a92;--line:#dad3ee;--acc:#6a3fd1;--leaf:#0f9d84;--acc-ink:#ffffff;color-scheme:light}
+:root[data-mode]:not([data-mode^="l"]){--rose:#ff7d8c;--desi:#f2a24c;--farm:#6db6e8}
+:root[data-mode]{--head-bg:linear-gradient(135deg,color-mix(in srgb,var(--acc) 26%,var(--surface)),var(--surface));--head-ink:var(--ink)}
+:root[data-mode="emerald"]{--bg:#09110e;--surface:#111b17;--sunk:#0b1411;--ink:#e9f1ed;--muted:#8fa69b;--line:#1f2e28;--acc:#2fb58f;--leaf:#4cd29a;--acc-ink:#04140e;--head-bg:linear-gradient(135deg,#0c1f19,#12352b);--head-ink:#f3efe0;color-scheme:dark}
+:root[data-mode="l-emerald"]{--bg:#eef3ef;--surface:#ffffff;--sunk:#e5ede8;--ink:#0f2a22;--muted:#5d7167;--line:#d8e3dc;--acc:#0e6b55;--leaf:#1f8a5f;--acc-ink:#ffffff;--head-bg:linear-gradient(135deg,#0a3f33,#0f6b55);--head-ink:#ffffff;color-scheme:light}
+:root{--acc-soft:color-mix(in srgb,var(--acc) 20%,var(--surface))}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-bottom:var(--nav)}
+h1,h2,h3{font-family:var(--display);margin:0;line-height:1.15;text-wrap:balance}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums}
+.muted{color:var(--muted)}
+.wrap{max-width:540px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* header */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:10px;padding-block:10px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0;flex:1}
+.egg{width:26px;height:33px;flex:none;border-radius:50%/60% 60% 40% 40%;background:radial-gradient(circle at 35% 28%,#fff8e6,#f3cd78 60%,#c98a1c);box-shadow:inset -3px -4px 6px rgba(120,70,0,.25)}
+.brand h1{font-size:1.2rem;font-weight:800;letter-spacing:-.01em}
+.brand small{display:block;color:var(--muted);font-size:11.5px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.htools{display:flex;gap:6px;flex:none}
+.htools button{border:1px solid var(--line);background:var(--surface);border-radius:999px;width:36px;height:36px;display:grid;place-items:center;cursor:pointer;color:var(--muted);padding:0}
+.htools button svg{width:18px;height:18px}
+.htools button[aria-pressed="true"]{color:var(--acc);border-color:var(--acc)}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:9;display:flex;justify-content:center;gap:2px;background:var(--surface);border-top:1px solid var(--line);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tab{flex:1;max-width:120px;border:0;background:transparent;border-radius:12px;font-weight:700;font-size:11px;color:var(--muted);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px}
+.tab svg{width:20px;height:20px}
+.tab[aria-selected="true"]{background:var(--acc-soft);color:var(--ink)}
+
+main{padding-block:20px 40px;display:flex;flex-direction:column;gap:18px}
+.vhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.vhead h2{font-size:1.5rem;font-weight:800}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 14px;font-weight:700;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.btn.pri:hover{filter:brightness(1.05)}
+.btn.danger{color:var(--rose);border-color:color-mix(in srgb,var(--rose) 45%,var(--line))}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.btn.icon{padding:7px}
+.btn svg{width:16px;height:16px}
+.seg{display:inline-flex;background:var(--sunk);border-radius:10px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:5px 11px;border-radius:8px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* panels */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;min-width:0;display:flex;flex-direction:column;gap:12px}
+.panel>header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.panel h3{font-size:1.02rem;font-weight:700}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
+.cols{grid-template-columns:1fr!important}
+
+/* KPI strip */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;min-width:0}
+.kpi small{display:block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.kpi b{display:block;font-family:var(--num);font-variant-numeric:tabular-nums;font-size:1.35rem;font-weight:700;margin-top:4px;overflow-wrap:anywhere;line-height:1.2}
+.kpi .sub{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:4px}
+.kpi.hero{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);grid-column:span 2}
+.kpi.hero small,.kpi.hero .sub{color:var(--acc-ink);opacity:.8}
+.kpi.hero b{font-size:2rem}
+.kpis{grid-template-columns:1fr 1fr}
+@media (max-width:400px){.kpi b{font-size:1.1rem}.kpi.hero b{font-size:1.6rem}}
+.d{color:var(--desi)}.f{color:var(--farm)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.dot.d{background:var(--desi)}.dot.f{background:var(--farm)}
+
+/* chart */
+.chart{display:flex;flex-direction:column;gap:6px}
+.chart .plot{position:relative;height:150px;border-bottom:1px solid var(--line)}
+.chart svg{display:block;width:100%;height:100%;cursor:pointer}
+.chart rect{fill:var(--acc);opacity:.45}
+.chart rect.last,.chart rect.sel,.chart rect:hover{opacity:1}
+.chart line{stroke:var(--line);stroke-dasharray:2 3}
+.chart .ymax{position:absolute;left:0;top:-2px;font:500 11px var(--num);color:var(--muted);background:var(--surface);padding-right:4px}
+.chart .xl{display:flex;justify-content:space-between;font:500 11px var(--num);color:var(--muted)}
+.readout{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px}
+.readout b{font-family:var(--num)}
+.stats{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.stats b{display:block;color:var(--ink);font:700 1.05rem var(--num)}
+
+/* lists */
+.list{display:flex;flex-direction:column}
+.li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.li:last-child{border-bottom:0}
+.li .grow{flex:1;min-width:0}
+.li .t{font-weight:700;overflow-wrap:anywhere}
+.li .s{font-size:12.5px;color:var(--muted)}
+.li .amt{font:700 14px var(--num);text-align:right;white-space:nowrap}
+.amt.out{color:var(--rose)}.amt.in{color:var(--leaf)}
+button.li{width:100%;background:transparent;border:0;border-bottom:1px solid var(--line);text-align:left;cursor:pointer;border-radius:0}
+button.li:hover .t{color:var(--acc)}
+.bar{height:5px;border-radius:5px;background:var(--sunk);margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:5px}
+.av{width:38px;height:38px;flex:none;border-radius:50%;display:grid;place-items:center;font:800 14px var(--display);color:var(--c);background:color-mix(in srgb,var(--c) 18%,var(--surface));border:1.5px solid color-mix(in srgb,var(--c) 45%,transparent)}
+.av.lg{width:56px;height:56px;font-size:20px}
+.tagx{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:999px;border:1px solid var(--line);color:var(--muted);vertical-align:1px}
+.tagx.auto{border-style:dashed}
+.tagx.w{color:var(--rose);border-color:color-mix(in srgb,var(--rose) 40%,var(--line))}
+.tagx.g{color:var(--leaf);border-color:color-mix(in srgb,var(--leaf) 40%,var(--line))}
+.empty{text-align:center;padding:28px 12px;color:var(--muted);display:flex;flex-direction:column;gap:10px;align-items:center}
+.empty .egg{width:44px;height:56px}
+
+/* depositor cards */
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools input{flex:1 1 200px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px;display:flex;flex-direction:column;gap:12px;text-align:left;cursor:pointer;min-width:0}
+.card:hover{border-color:var(--acc)}
+.card .who{display:flex;gap:10px;align-items:center;min-width:0}
+.card .who div{min-width:0}
+.card h3{font-size:1.05rem;overflow-wrap:anywhere}
+.card dl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.card dt{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:700}
+.card dd{margin:0;font:700 14px var(--num)}
+.card .bal{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:10px}
+.card .bal b{font:700 1.3rem var(--num);color:var(--acc)}
+.strip{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;align-items:stretch;overscroll-behavior-x:contain}
+.strip>*{flex:0 0 min(310px,86%);scroll-snap-align:start}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.mcard .mh{display:flex;align-items:center;gap:10px;padding:14px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--c) 9%,var(--surface))}
+.mcard .mh button.nm{flex:1;min-width:0;border:0;background:transparent;text-align:left;cursor:pointer;padding:0}
+.mcard .mh h3{font-size:1.1rem;overflow-wrap:anywhere;color:var(--ink)}
+.mcard .mh button.nm:hover h3{color:var(--acc)}
+.mcard .mb{padding:4px 14px 12px;display:flex;flex-direction:column;gap:10px;flex:1}
+.mcard .facts dd{font-family:var(--num);font-size:13.5px}
+.mcard .facts dt{font-size:13.5px}
+.mref{background:color-mix(in srgb,var(--leaf) 7%,var(--surface));border:1px solid color-mix(in srgb,var(--leaf) 30%,var(--line));border-radius:12px;padding:8px 10px;font-size:13px}
+.mref b.h{display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--leaf);margin-bottom:2px}
+.mref div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid var(--line)}
+.mref div:last-child{border-bottom:0}
+.mref span:last-child{font-family:var(--num);font-weight:700;white-space:nowrap}
+.mtotal{margin:0 12px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;border-radius:12px;background:var(--acc);color:var(--acc-ink);font-weight:700}
+.mtotal b{font:700 1.35rem var(--num)}
+.htiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.htiles .kpi{padding:10px 11px}
+.htiles .kpi b{font-size:clamp(.95rem,3.6vw,1.35rem)}
+.htiles .kpi:last-child{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.htiles .kpi:last-child small,.htiles .kpi:last-child .sub{color:var(--acc-ink);opacity:.8}
+.htiles{grid-template-columns:1fr 1fr}
+.addcard{border:1.5px dashed var(--line);background:transparent;border-radius:var(--r);min-height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:var(--muted);font-weight:700}
+.addcard span{font:800 2.2rem/1 var(--display);color:var(--acc)}
+.addcard:hover{border-color:var(--acc);color:var(--ink)}
+
+/* depositor page */
+.phead{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.phead>div{flex:1;min-width:0}
+.phead h2{font-size:1.6rem;overflow-wrap:anywhere}
+.back{border:0;background:transparent;color:var(--muted);font-weight:700;cursor:pointer;padding:0;display:inline-flex;gap:4px;align-items:center}
+.back:hover{color:var(--ink)}
+.facts{display:grid;grid-template-columns:auto 1fr;gap:0 14px;margin:0}
+.facts dt,.facts dd{padding:7px 0;border-bottom:1px solid var(--line)}
+.facts dt{color:var(--muted)}
+.facts dd{margin:0;text-align:right;font-weight:700;overflow-wrap:anywhere}
+.facts dt:nth-last-of-type(1),.facts dd:last-child{border-bottom:0}
+
+/* report */
+.tablewrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:560px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);font-weight:700}
+th:first-child,td:first-child{text-align:left}
+td{font-family:var(--num);font-variant-numeric:tabular-nums}
+td:first-child{font-family:var(--body);font-weight:700}
+tfoot td{font-weight:700;border-bottom:0;border-top:2px solid var(--ink)}
+
+/* settings */
+.setrow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.setrow:last-child{border-bottom:0}
+.setrow div{min-width:0;flex:1 1 220px}
+.setrow b{display:block}
+.setrow small{color:var(--muted)}
+.switch{width:46px;height:26px;border-radius:999px;border:0;background:var(--line);position:relative;cursor:pointer;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:left .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.switch[aria-checked="true"]{background:var(--leaf)}
+.switch[aria-checked="true"]::after{left:23px}
+
+/* fields & sheets */
+.fld{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted);font-weight:500;min-width:0}
+input,select,textarea{width:100%;min-width:0;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 11px;color:var(--ink);font-size:15px}
+textarea{font:13px/1.45 var(--num);min-height:180px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:12.5px;color:var(--muted)}
+.scrim{position:fixed;inset:0;z-index:50;background:rgba(8,12,9,.5);display:flex;align-items:center;justify-content:center;padding:20px max(16px,env(safe-area-inset-right,0px)) 20px max(16px,env(safe-area-inset-left,0px))}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;width:100%;max-width:420px;max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:12px;animation:up .22s ease-out}
+.sheet>*{flex-shrink:0}
+.sheet h3{font-size:1.2rem}
+.sheet p{margin:0;white-space:pre-line}
+.sheet .acts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:4px}
+@keyframes up{from{transform:translateY(14px);opacity:.4}}
+.scrim{align-items:flex-end;padding:0}.sheet{max-width:540px;border-radius:18px 18px 0 0;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));max-height:92%}
+.themes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tgroup{grid-column:1/-1;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+.theme{display:flex;align-items:center;gap:10px;padding:9px;border-radius:12px;border:1px solid var(--line);background:var(--surface);cursor:pointer;text-align:left;font-weight:700;font-size:14px;min-width:0}
+.theme[aria-pressed="true"]{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
+.sw{position:relative;display:block;width:46px;height:32px;border-radius:8px;border:1px solid rgba(128,128,128,.35);overflow:hidden;flex:none}
+.sw i{position:absolute;bottom:4px;height:12px;border-radius:4px}
+.sw i:nth-child(1){left:4px;width:22px}.sw i:nth-child(2){right:4px;width:10px}
+.sw.auto{background:linear-gradient(135deg,#f2f4ee 50%,#0d120f 50%)}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-weight:700;font-size:14px;z-index:60;animation:up .2s}
+
+/* splash */
+#splash{position:fixed;inset:0;z-index:70;background:radial-gradient(circle at 50% 42%,#1d2a20,#070a08 72%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#eef3ee;transition:opacity .45s}
+#splash .egg{width:70px;height:88px;animation:pop 1.1s cubic-bezier(.2,1.6,.4,1) both;box-shadow:0 0 50px rgba(240,180,58,.55),inset -8px -10px 18px rgba(140,80,0,.3)}
+#splash h1{font-size:1.9rem;font-weight:800;letter-spacing:.02em;animation:fade .6s .35s both}
+#splash small{color:#9fb0a4;letter-spacing:.14em;text-transform:uppercase;font-size:11px;animation:fade .6s .6s both}
+@keyframes pop{0%{transform:scale(0)}60%{transform:scale(1.12) rotate(-6deg)}80%{transform:rotate(5deg)}100%{transform:none}}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.credit{text-align:center;font-size:12px;color:var(--muted);padding-bottom:24px}
+/* emerald & gold look */
+:root{--gold:#d6a935;--r:20px;--nav:calc(88px + env(safe-area-inset-bottom,0px));--shadow:0 8px 24px rgba(8,40,30,.09)}
+body{font-feature-settings:"tnum" 1,"lnum" 1}
+h1,h2,h3{font-weight:800;letter-spacing:-.01em}
+body::before{background:var(--head-bg)}
+.top{background:var(--head-bg);color:var(--head-ink);border-bottom:0;border-radius:0 0 26px 26px;box-shadow:0 6px 20px rgba(8,40,30,.18)}
+.top .wrap{padding-block:14px}
+.brand h1{font-size:1.25rem;color:var(--head-ink)}
+.brand small{color:var(--head-ink);opacity:.72}
+.brand .egg{box-shadow:0 0 16px rgba(214,169,53,.65),inset -3px -4px 6px rgba(120,70,0,.25)}
+.htools button{background:color-mix(in srgb,var(--head-ink) 12%,transparent);border-color:color-mix(in srgb,var(--head-ink) 25%,transparent);color:var(--head-ink)}
+.htools button[aria-pressed="true"]{color:var(--gold);border-color:var(--gold)}
+.vhead h2{font-size:1.65rem;font-weight:800}
+.eyebrow{color:color-mix(in srgb,var(--gold) 70%,var(--ink))}
+.tabs{left:50%;right:auto;transform:translateX(-50%);width:min(520px,calc(100% - 20px));bottom:calc(10px + env(safe-area-inset-bottom,0px));border:1px solid var(--line);border-radius:26px;padding:6px;box-shadow:0 12px 32px rgba(8,40,30,.22)}
+.tab{border-radius:20px}
+.tab[aria-selected="true"]{background:var(--gold);color:#2a1d00}
+.tab[aria-selected="true"] svg{color:#2a1d00}
+.panel,.kpi,.mcard,.card{border:1px solid color-mix(in srgb,var(--line) 75%,transparent);box-shadow:var(--shadow)}
+.panel,.mcard,.card{border-radius:var(--r)}
+.kpi{border-radius:18px}
+.mcard{border-left:5px solid var(--c)}
+.mcard .mh{background:transparent}
+.mtotal{border-radius:16px}
+.kpi.hero,.mtotal,.htiles .kpi:last-child{background:var(--head-bg);color:var(--head-ink);border-color:transparent}
+.kpi.hero b,.mtotal b,.htiles .kpi:last-child b{color:var(--gold)}
+.kpi.hero small,.kpi.hero .sub,.htiles .kpi:last-child small,.htiles .kpi:last-child .sub{color:var(--head-ink);opacity:.8}
+.btn{border-radius:999px;min-height:40px;padding:9px 16px}
+.btn.sm{min-height:32px;padding:5px 12px}
+.btn.icon{min-height:0;padding:7px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.seg,.seg button{border-radius:999px}
+.seg button[aria-pressed="true"]{background:var(--acc);color:var(--acc-ink);box-shadow:none}
+input,select,textarea{border-radius:12px;background:var(--sunk)}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 28%,transparent);outline:0}
+.sheet{border-radius:26px 26px 0 0}
+.scrim{backdrop-filter:blur(3px)}
+.chart rect.sel,.chart rect:hover{fill:var(--gold);opacity:1}
+.bar i{background:linear-gradient(90deg,var(--acc),var(--gold))}
+.theme,.addcard{border-radius:16px}
+#splash{background:radial-gradient(circle at 50% 40%,#12503f,#04140f 75%)}
+#splash h1{color:#f3e2a6;letter-spacing:.04em}
+#splash small{color:#9fc7b8}
+/* grand total tile wide; history; Urdu (right-to-left) */
+.htiles .kpi:last-child{grid-column:span 2}
+.gsub{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.gsub button{border:1px solid color-mix(in srgb,var(--head-ink) 25%,transparent);background:color-mix(in srgb,var(--head-ink) 12%,transparent);color:var(--head-ink);border-radius:12px;padding:5px 10px;text-align:left;cursor:pointer;display:flex;flex-direction:column;line-height:1.3}
+.gsub .gl{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.8}
+.gsub .gv{font:700 .95rem var(--num);color:var(--gold)}
+html[dir="rtl"] .gsub button{text-align:right}
+.hx{display:flex;flex-direction:column;gap:2px;margin-top:2px}
+.hx .s b{color:var(--ink);font-weight:600}
+.hx .s .to{color:var(--leaf);font-weight:700}
+.hx .s .fr{text-decoration:line-through;opacity:.75}
+html[lang="ur"] body,html[lang="ur"] input,html[lang="ur"] select,html[lang="ur"] textarea,html[lang="ur"] button{font-family:"Amiri","Amiri Quran","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,serif}
+html[lang="ur"] body,html[lang="ur"] input,html[lang="ur"] select,html[lang="ur"] textarea,html[lang="ur"] button{font-family:"Amiri","Amiri Quran","Scheherazade New","Noto Naskh Arabic","Geeza Pro","Segoe UI",Tahoma,serif}
+html[dir="rtl"] *{letter-spacing:0!important;text-transform:none!important}
+html[dir="rtl"] body{line-height:1.9;font-size:17px}
+html[dir="rtl"] h1,html[dir="rtl"] h2,html[dir="rtl"] h3{line-height:1.8;font-weight:700}
+html[dir="rtl"] .vhead h2{font-size:1.45rem}
+html[dir="rtl"] .brand h1{font-size:1.15rem}
+html[dir="rtl"] .brand small{line-height:1.8;overflow:visible;white-space:normal;padding-block:2px;font-size:11px}
+html[dir="rtl"] .eyebrow,html[dir="rtl"] .kpi small,html[dir="rtl"] .tgroup,html[dir="rtl"] .card dt,html[dir="rtl"] th{font-size:12.5px;line-height:1.8}
+html[dir="rtl"] .kpi b,html[dir="rtl"] .mtotal b{line-height:1.6}
+html[dir="rtl"] .kpi{padding-block:14px}
+html[dir="rtl"] .tab{font-size:13.5px;line-height:1.7;gap:0;padding:6px 2px}
+html[dir="rtl"] .btn{line-height:1.8;padding-block:6px}
+html[dir="rtl"] .btn.sm{padding-block:3px}
+html[dir="rtl"] .seg button{line-height:1.8;padding-block:3px}
+html[dir="rtl"] .li .t,html[dir="rtl"] .li .s,html[dir="rtl"] .facts dt,html[dir="rtl"] .facts dd{line-height:1.8}
+html[dir="rtl"] .tagx{line-height:1.7;padding-block:0}
+html[dir="rtl"] .fld{line-height:1.7}
+html[dir="rtl"] .toast{line-height:1.7}
+html[dir="rtl"] .facts dd,html[dir="rtl"] .li .amt{text-align:left}
+html[dir="rtl"] .facts dd,html[dir="rtl"] .hx .s,html[dir="rtl"] .li .s{direction:ltr;unicode-bidi:isolate}
+html[dir="rtl"] button.li,html[dir="rtl"] .mcard .mh button.nm,html[dir="rtl"] .card{text-align:right}
+html[dir="rtl"] th,html[dir="rtl"] td{text-align:left}
+html[dir="rtl"] th:first-child,html[dir="rtl"] td:first-child{text-align:right}
+html[dir="rtl"] .sheet .acts{justify-content:flex-start}
+html[dir="rtl"] .chart .plot,html[dir="rtl"] .chart .xl,html[dir="rtl"] .chart .readout{direction:ltr}
+</style>
+
+<div id="splash" aria-hidden="true"><div class="egg"></div><h1>Egg Ledger</h1><small>by Muhammad Mudassar</small></div>
+
+<header class="top"><div class="wrap">
+  <div class="brand"><div class="egg" aria-hidden="true"></div><div style="min-width:0"><h1>Egg Ledger</h1><small id="next">Eggs are added daily at 9:15 pm</small></div></div>
+  <div class="htools"><button type="button" id="alertBtn" aria-label="Daily alert at 9:15 pm" title="Daily alert at 9:15 pm"></button><button type="button" id="themeBtn" aria-label="Theme" title="Theme"></button><button type="button" id="soundBtn" aria-label="Sounds" title="Sounds"></button><button type="button" id="langBtn" aria-label="Language" title="Language"></button></div>
+</div></header>
+<nav class="tabs" role="tablist" aria-label="Sections" id="tabs"></nav>
+
+<main class="wrap" id="main"></main>
+<p class="credit">Egg Ledger · by Muhammad Mudassar · <span id="status">Loading records…</span></p>
+
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+const el=(t,txt,cls)=>{const e=document.createElement(t);if(txt!=null)e.textContent=T(txt);if(cls)e.className=cls;return e};
+const btn=(txt,fn,cls)=>{const b=el("button",txt,cls==null?"btn":cls);b.type="button";if(fn)b.onclick=fn;return b};
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+let lang=lsGet("egg-lang")||"en";if(!["en","rur","ur"].includes(lang))lang="en";
+const D=Object.assign(Object.create(null),{"Farm eggs subtotal":["Farmi andon ka subtotal","فارمی انڈوں کا سب ٹوٹل"],"Desi eggs subtotal":["Desi andon ka subtotal","دیسی انڈوں کا سب ٹوٹل"],"Referral & other":["Referral aur doosra","ریفرل اور دیگر"],"Type":["Qism","قسم"],"Add referral":["Referral shamil karein","ریفرل شامل کریں"],"Home": ["Ghar", "ہوم"], "Overview": ["Jaiza", "جائزہ"], "Report": ["Report", "رپورٹ"], "Analytics": ["Tajzia", "تجزیات"], "History": ["History", "تاریخچہ"], "My personal investment record": ["Meri zaati investment ka record", "میری ذاتی سرمایہ کاری کا ریکارڈ"], "Total hens": ["Kul murghiyan", "کل مرغیاں"], "Daily eggs": ["Roz ke anday", "روزانہ انڈے"], "Total eggs": ["Kul anday", "کل انڈے"], "Grand total": ["Grand total", "کل میزان"], "Tap to edit ✎": ["Edit ke liye dabayen ✎", "ایڈیٹ کے لیے دبائیں ✎"], "Today's earning": ["Aaj ki kamai", "آج کی کمائی"], "Added at 9:15 pm": ["Raat 9:15 par shamil ho chuki", "رات 9:15 بجے شامل ہو چکی"], "Will be added at 9:15 pm": ["Raat 9:15 par shamil hogi", "رات 9:15 بجے شامل ہوگی"], "Desi": ["Desi", "دیسی"], "Farm": ["Farm", "فارمی"], "Date of deposit": ["Jama karane ki tareekh", "جمع کرانے کی تاریخ"], "Invested for": ["Kitne din se", "کتنے دن سے"], "Hen type": ["Murghi ki qism", "مرغی کی قسم"], "Rate per egg": ["Anday ka rate", "انڈے کا ریٹ"], "Daily earning": ["Roz ki kamai", "روزانہ کمائی"], "Eggs so far": ["Ab tak ke anday", "اب تک کے انڈے"], "Eggs amount": ["Andon ki raqam", "انڈوں کی رقم"], "Referral amount": ["Referral ki raqam", "ریفرل کی رقم"], "Total withdrawn": ["Kul nikalwai gayi", "کل نکلوائی گئی"], "Refer eggs": ["Referral anday", "ریفرل انڈے"], "Referral eggs": ["Referral anday", "ریفرل انڈے"], "No referrals yet": ["Abhi koi referral nahi", "ابھی کوئی ریفرل نہیں"], "No referrals yet.": ["Abhi koi referral nahi.", "ابھی کوئی ریفرل نہیں۔"], "+ Add referral": ["+ Referral shamil karein", "+ ریفرل شامل کریں"], "Withdraw": ["Raqam nikalein", "رقم نکالیں"], "+ New hen": ["+ Nayi murghi", "+ نئی مرغی"], "New hen": ["Nayi murghi", "نئی مرغی"], "Share": ["Share", "شیئر"], "Edit": ["Edit", "ایڈیٹ"], "Open full page ›": ["Poora page kholein ›", "پورا صفحہ کھولیں ›"], "Balance": ["Balance", "بیلنس"], "Add new name": ["Naya naam shamil karein", "نیا نام شامل کریں"], "Updated": ["Update", "اپڈیٹ"], "+ Add depositor": ["+ Depositor shamil karein", "+ ڈیپازٹر شامل کریں"], "Add depositor": ["Depositor shamil karein", "ڈیپازٹر شامل کریں"], "Get started": ["Shuru karein", "شروع کریں"], "No depositors yet. Add the first one and eggs will be counted from the deposit date.": ["Abhi koi depositor nahi. Pehla shamil karein, anday deposit ki tareekh se ginay jayenge.", "ابھی کوئی ڈیپازٹر نہیں۔ پہلا شامل کریں، انڈے جمع کرانے کی تاریخ سے گنے جائیں گے۔"], "Loading your records…": ["Records load ho rahe hain…", "ریکارڈ لوڈ ہو رہا ہے…"], "Loading records…": ["Records load ho rahe hain…", "ریکارڈ لوڈ ہو رہا ہے…"], "Earning per day": ["Roz ki kamai", "روزانہ کمائی"], "Hens": ["Murghiyan", "مرغیاں"], "Eggs per day": ["Roz ke anday", "روزانہ انڈے"], "Earnings": ["Kamai", "کمائی"], "7 days": ["7 din", "7 دن"], "30 days": ["30 din", "30 دن"], "90 days": ["90 din", "90 دن"], "Earned": ["Kamai", "کمائی"], "Eggs": ["Anday", "انڈے"], "Average per day": ["Roz ka average", "روزانہ اوسط"], "Withdrawn": ["Nikalwai", "نکلوائی"], "Depositors by balance": ["Balance ke mutabiq depositors", "بیلنس کے مطابق ڈیپازٹرز"], "Recent activity": ["Haliya sargarmi", "حالیہ سرگرمی"], "Withdrawal": ["Raqam nikalwai", "رقم نکلوائی"], "Referral": ["Referral", "ریفرل"], "Corrected day": ["Din ki durusti", "دن کی درستی"], "Withdrawals, referrals and corrected days will show here.": ["Nikalwai, referral aur durust kiye gaye din yahan nazar ayenge.", "نکلوائی، ریفرل اور درست کیے گئے دن یہاں نظر آئیں گے۔"], "‹ Back": ["‹ Wapas", "‹ واپس"], "Correct a day": ["Din durust karein", "دن درست کریں"], "Share statement": ["Statement share karein", "اسٹیٹمنٹ شیئر کریں"], "Last 30 days": ["Pichhle 30 din", "پچھلے 30 دن"], "Details": ["Tafseel", "تفصیل"], "Hens added": ["Shamil ki gayi murghiyan", "شامل کی گئی مرغیاں"], "+ Add": ["+ Shamil karein", "+ شامل کریں"], "Subtotal": ["Subtotal", "سب ٹوٹل"], "withdrawal": ["nikalwai", "نکلوائی"], "referral": ["referral", "ریفرل"], "corrected": ["durust", "درست"], "auto": ["auto", "آٹو"], "Cash taken out": ["Nikali gayi raqam", "نکالی گئی رقم"], "Delete": ["Delete", "ڈیلیٹ"], "Fix": ["Theek karein", "ٹھیک کریں"], "Delete depositor": ["Depositor delete karein", "ڈیپازٹر ڈیلیٹ کریں"], "Show fewer": ["Kam dikhayen", "کم دکھائیں"], "Show more": ["Aur dikhayen", "مزید دکھائیں"], "Not set": ["Set nahi", "سیٹ نہیں"], "Deposited": ["Jama kiya", "جمع کرایا"], "invested for": ["kitne din se", "کتنے دن سے"], "Available": ["Maujood", "دستیاب"], "No entries yet. The first eggs are added at 9:15 pm on the deposit date.": ["Abhi koi entry nahi. Pehle anday deposit ki tareekh ko raat 9:15 par shamil honge.", "ابھی کوئی اندراج نہیں۔ پہلے انڈے جمع کرانے کی تاریخ کو رات 9:15 بجے شامل ہوں گے۔"], "Monthly report": ["Mahana report", "ماہانہ رپورٹ"], "Copy report": ["Report copy karein", "رپورٹ کاپی کریں"], "Download CSV": ["CSV download karein", "CSV ڈاؤنلوڈ کریں"], "Earned this month": ["Is mahine ki kamai", "اس مہینے کی کمائی"], "Balance at month end": ["Mahine ke akhir ka balance", "مہینے کے آخر کا بیلنس"], "Name": ["Naam", "نام"], "Egg amount": ["Andon ki raqam", "انڈوں کی رقم"], "Total": ["Total", "ٹوٹل"], "Month": ["Mahina", "مہینہ"], "Add a depositor to see monthly reports.": ["Mahana report dekhne ke liye depositor shamil karein.", "ماہانہ رپورٹ دیکھنے کے لیے ڈیپازٹر شامل کریں۔"], "Add a depositor to see analytics.": ["Tajzia dekhne ke liye depositor shamil karein.", "تجزیات دیکھنے کے لیے ڈیپازٹر شامل کریں۔"], "Break-even & earnings": ["Break-even aur kamai", "بریک ایون اور کمائی"], "Break-even": ["Break-even", "بریک ایون"], "Investment": ["Investment", "سرمایہ کاری"], "Earned so far": ["Ab tak ki kamai", "اب تک کی کمائی"], "Recovered": ["Wapas mila", "واپس ملا"], "Remaining": ["Baqi", "باقی"], "Additional profit": ["Mazeed munafa", "مزید منافع"], "Break-even reached": ["Break-even ho gaya", "بریک ایون ہو گیا"], "Edit investment": ["Investment edit karein", "سرمایہ کاری ایڈیٹ کریں"], "Set investment": ["Investment set karein", "سرمایہ کاری سیٹ کریں"], "Last 30 days · each person": ["Pichhle 30 din · har shakhs", "پچھلے 30 دن · ہر شخص"], "Break-even in": ["Break-even mein", "بریک ایون میں"], "Cancel": ["Cancel", "منسوخ"], "Save": ["Save", "محفوظ کریں"], "Keep": ["Rakhein", "رکھیں"], "OK": ["OK", "ٹھیک ہے"], "Done": ["Ho gaya", "ہو گیا"], "Close": ["Band karein", "بند کریں"], "Copy": ["Copy", "کاپی"], "Copy statement": ["Statement copy karein", "اسٹیٹمنٹ کاپی کریں"], "Open in WhatsApp": ["WhatsApp mein kholein", "واٹس ایپ میں کھولیں"], "Statement": ["Statement", "اسٹیٹمنٹ"], "Theme": ["Theme", "تھیم"], "Auto": ["Auto", "آٹو"], "Dark": ["Dark", "ڈارک"], "Light": ["Light", "لائٹ"], "Language": ["Zubaan", "زبان"], "Time": ["Waqt", "وقت"], "Desi hens": ["Desi murghiyan", "دیسی مرغیاں"], "Farm hens": ["Farm murghiyan", "فارمی مرغیاں"], "Desi egg rate (Rs)": ["Desi anday ka rate (Rs)", "دیسی انڈے کا ریٹ (Rs)"], "Farm egg rate (Rs)": ["Farm anday ka rate (Rs)", "فارمی انڈے کا ریٹ (Rs)"], "Off": ["Band", "بند"], "On (show referral section)": ["On (referral section dikhayen)", "آن (ریفرل سیکشن دکھائیں)"], "Investment in the first hens (Rs)": ["Pehli murghiyon mein investment (Rs)", "پہلی مرغیوں میں سرمایہ کاری (Rs)"], "Date": ["Tareekh", "تاریخ"], "Amount for these eggs (Rs)": ["In andon ki raqam (Rs)", "ان انڈوں کی رقم (Rs)"], "Referred person's name": ["Referred shakhs ka naam", "ریفر کیے گئے شخص کا نام"], "Rate per egg (Rs)": ["Har anday ka rate (Rs)", "فی انڈا ریٹ (Rs)"], "Add these eggs": ["Anday shamil karein", "انڈے شامل کریں"], "One time only": ["Sirf ek baar", "صرف ایک بار"], "Every day at 9:15 pm": ["Roz raat 9:15 par", "روزانہ رات 9:15 بجے"], "New referral": ["Naya referral", "نیا ریفرل"], "Edit referral": ["Referral edit karein", "ریفرل ایڈیٹ کریں"], "Amount to withdraw (Rs)": ["Nikalne ki raqam (Rs)", "نکالنے کی رقم (Rs)"], "Number of hens": ["Murghiyon ki tadaad", "مرغیوں کی تعداد"], "Date added": ["Shamil karne ki tareekh", "شامل کرنے کی تاریخ"], "Eggs per day from them": ["Un se roz ke anday", "ان سے روزانہ انڈے"], "Investment in these hens (Rs)": ["In murghiyon mein investment (Rs)", "ان مرغیوں میں سرمایہ کاری (Rs)"], "Action": ["Amal", "عمل"], "Add (+)": ["Jama (+)", "جمع (+)"], "Subtract (−)": ["Minus (−)", "منفی (−)"], "Amount (Rs)": ["Raqam (Rs)", "رقم (Rs)"], "Note: why is this change made?": ["Note: yeh tabdeeli kyun ki?", "نوٹ: یہ تبدیلی کیوں کی؟"], "Earlier changes": ["Pichhli tabdeeliyan", "پچھلی تبدیلیاں"], "Edit grand total": ["Grand total edit karein", "کل میزان ایڈیٹ کریں"], "Saved": ["Save ho gaya", "محفوظ ہو گیا"], "Depositor added": ["Depositor shamil ho gaya", "ڈیپازٹر شامل ہو گیا"], "Day corrected": ["Din durust ho gaya", "دن درست ہو گیا"], "Referral saved": ["Referral save ho gaya", "ریفرل محفوظ ہو گیا"], "Entry deleted": ["Entry delete ho gayi", "اندراج ڈیلیٹ ہو گیا"], "Referral deleted": ["Referral delete ho gaya", "ریفرل ڈیلیٹ ہو گیا"], "Hens removed": ["Murghiyan hata di gayin", "مرغیاں ہٹا دی گئیں"], "Deleted": ["Delete shuda", "ڈیلیٹ شدہ"], "Change removed": ["Tabdeeli hata di gayi", "تبدیلی ہٹا دی گئی"], "Sounds on": ["Awaz on", "آواز آن"], "Sounds off": ["Awaz off", "آواز بند"], "Investment saved": ["Investment save ho gayi", "سرمایہ کاری محفوظ ہو گئی"], "Statement copied": ["Statement copy ho gaya", "اسٹیٹمنٹ کاپی ہو گیا"], "Report copied": ["Report copy ho gayi", "رپورٹ کاپی ہو گئی"], "Copied": ["Copy ho gaya", "کاپی ہو گیا"], "History cleared": ["History saaf ho gayi", "ہسٹری صاف ہو گئی"], "Missing details": ["Tafseel adhoori hai", "تفصیل ادھوری ہے"], "Check the date": ["Tareekh check karein", "تاریخ چیک کریں"], "Name needed": ["Naam zaroori hai", "نام ضروری ہے"], "Rate needed": ["Rate zaroori hai", "ریٹ ضروری ہے"], "Enter an amount": ["Raqam likhein", "رقم لکھیں"], "Amount too high": ["Raqam bohat zyada hai", "رقم بہت زیادہ ہے"], "Enter hens": ["Murghiyan likhein", "مرغیاں لکھیں"], "Note needed": ["Note zaroori hai", "نوٹ ضروری ہے"], "Name, date and at least one hen are required.": ["Naam, tareekh aur kam az kam ek murghi zaroori hai.", "نام، تاریخ اور کم از کم ایک مرغی ضروری ہے۔"], "Choose today or an earlier date.": ["Aaj ya pehli tareekh chunein.", "آج یا پہلے کی تاریخ چنیں۔"], "The amount must be more than zero.": ["Raqam zero se zyada honi chahiye.", "رقم صفر سے زیادہ ہونی چاہیے۔"], "Enter the referred person's name.": ["Referred shakhs ka naam likhein.", "ریفر کیے گئے شخص کا نام لکھیں۔"], "Enter the rate per egg.": ["Har anday ka rate likhein.", "فی انڈا ریٹ لکھیں۔"], "Next eggs in": ["Agle anday", "اگلے انڈے"], "daily at 9:15 pm": ["roz raat 9:15 par", "روزانہ رات 9:15 بجے"], "Records are saved on this phone.": ["Records is phone par save hain.", "ریکارڈ اس فون پر محفوظ ہیں۔"], "Records are saved in this browser only.": ["Records sirf is browser mein save hain.", "ریکارڈ صرف اس براؤزر میں محفوظ ہیں۔"], "Saved online. Only you can see your records.": ["Online save hai. Sirf aap apne records dekh sakte hain.", "آن لائن محفوظ ہے۔ صرف آپ اپنے ریکارڈ دیکھ سکتے ہیں۔"], "day": ["din", "دن"], "days": ["din", "دن"], "entries": ["entries", "اندراجات"], "All changes": ["Tamam tabdeeliyan", "تمام تبدیلیاں"], "Change log": ["Tabdeeliyon ka record", "تبدیلیوں کا ریکارڈ"], "All": ["Sab", "سب"], "Added": ["Shamil", "شامل"], "Edited": ["Edit shuda", "ایڈیٹ شدہ"], "Depositor": ["Depositor", "ڈیپازٹر"], "Grand total change": ["Grand total tabdeeli", "کل میزان میں تبدیلی"], "Clear history": ["History saaf karein", "ہسٹری صاف کریں"], "Clear history?": ["History saaf karein?", "ہسٹری صاف کریں؟"], "All history entries will be removed. Your ledger data is not changed.": ["History ki tamam entries hat jayengi. Aapka ledger data nahi badlega.", "ہسٹری کے تمام اندراجات ہٹ جائیں گے۔ آپ کا لیجر ڈیٹا نہیں بدلے گا۔"], "No changes recorded yet. Every add, edit and delete from now on will show here.": ["Abhi koi tabdeeli record nahi hui. Ab se har add, edit aur delete yahan nazar aayega.", "ابھی کوئی تبدیلی ریکارڈ نہیں ہوئی۔ اب سے ہر ایڈ، ایڈیٹ اور ڈیلیٹ یہاں نظر آئے گا۔"], "Deposit date": ["Jama karane ki tareekh", "جمع کرانے کی تاریخ"], "Referral section": ["Referral section", "ریفرل سیکشن"], "Referral name": ["Referral ka naam", "ریفرل کا نام"], "Repeats daily": ["Roz dohrata hai", "روزانہ دہرائیں"], "Amount": ["Raqam", "رقم"], "Note": ["Note", "نوٹ"], "On": ["On", "آن"], "Yes": ["Haan", "ہاں"], "No": ["Nahi", "نہیں"], "Desi rate": ["Desi rate", "دیسی ریٹ"], "Farm rate": ["Farm rate", "فارمی ریٹ"], "Delete this change?": ["Yeh tabdeeli delete karein?", "یہ تبدیلی ڈیلیٹ کریں؟"], "Remove these hens?": ["Yeh murghiyan hata dein?", "یہ مرغیاں ہٹا دیں؟"], "Delete referral?": ["Referral delete karein?", "ریفرل ڈیلیٹ کریں؟"], "Delete entry?": ["Entry delete karein?", "اندراج ڈیلیٹ کریں؟"]});
+const T=s=>{if(lang==="en"||typeof s!=="string")return s;const k=s.trim(),r=D[k];return r?(s.startsWith(" ")?" ":"")+r[lang==="ur"?1:0]:s};
+const applyLang=()=>{const h=document.documentElement;h.lang=lang==="ur"?"ur":"en";h.dir=lang==="ur"?"rtl":"ltr"};applyLang();
+const rs=n=>"Rs "+(Math.round(n*100)/100).toLocaleString("en-PK");
+const ymd=d=>new Date(d-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const today=()=>ymd(new Date());
+const nice=s=>{const d=new Date(s+"T00:00:00");return isNaN(d)?"-":d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})};
+const short=s=>{const d=new Date(s+"T00:00:00");return isNaN(d)?"-":d.toLocaleDateString("en-GB",{day:"numeric",month:"short"})};
+const monthName=m=>{const d=new Date(m+"-01T00:00:00");return d.toLocaleDateString("en-GB",{month:"long",year:"numeric"})};
+const addDays=(s,n)=>{const d=new Date(s+"T00:00:00Z");d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)};
+const diffDays=(a,b)=>Math.floor((new Date(b+"T00:00:00Z")-new Date(a+"T00:00:00Z"))/864e5);
+const KEY="anda-khata-v2";
+const ICON={
+  globe:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg>',
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.8 3.2-6 6.5-6s5.9 2.2 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2 .8 3.2 2.8 3.5 6"/></svg>',
+  report:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 3h10l4 4v14H5z"/><path d="M9 17v-4M12 17v-7M15 17v-2"/></svg>',
+  palette:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 100 18c1.2 0 1.8-.8 1.8-1.7 0-1.3-1.3-1.6-1.3-2.8 0-1 .8-1.7 1.9-1.7H17a4 4 0 004-4C21 6.5 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="15" cy="7" r="1.2" fill="currentColor"/></svg>',
+  bell:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4"/></svg>',
+  bellOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 16V11a6 6 0 0112 0v5l2 2H4z"/><path d="M10 21h4M3 3l18 18"/></svg>',
+  snd:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>',
+  sndOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>',
+  pulse:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l5-6 4 3 6-8 3 3"/><path d="M3 21h18"/></svg>',
+  gear:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg>'
+};
+const AVC=["#d9467a","#c98a00","#1f9e6e","#2b86c9","#8a5cd6","#d9672b","#5f9e1f","#c43a5a","#139c94","#b5871a","#4f74d9","#b44fd1"];
+
+let data={},col=null,ready=false,sound=lsGet("egg-sound")!=="0",ac=null,dl=null;
+let stripX=0,view="home",backTo="home",range=30,query="",sortBy="balance",reportMonth=null,histAll=false,chartSel={},histFilter="all",histN=40,quiet=false,statusMsg="Loading records…";
+
+/* ---------- sound ---------- */
+function tone(freqs,gap){
+  if(!sound)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+    freqs.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.type="sine";o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+.03);g.gain.exponentialRampToValueAtTime(.0001,t+.7);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.75)});
+  }catch(e){}
+}
+function playCrow(){
+  const t0=ac.currentTime+.05,m=ac.createGain();m.gain.value=.5;m.connect(ac.destination);
+  const seg=(s,d,f0,f1,vib)=>{
+    const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),t=t0+s;
+    o.type="sawtooth";o.frequency.setValueAtTime(f0,t);o.frequency.linearRampToValueAtTime(f1,t+d);
+    f.type="bandpass";f.frequency.value=1500;f.Q.value=1.4;
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(.35,t+.03);g.gain.setValueAtTime(.35,t+d-.06);g.gain.linearRampToValueAtTime(.0001,t+d);
+    if(vib){const l=ac.createOscillator(),lg=ac.createGain();l.frequency.value=24;lg.gain.value=28;l.connect(lg);lg.connect(o.frequency);l.start(t);l.stop(t+d+.05)}
+    o.connect(f);f.connect(g);g.connect(m);o.start(t);o.stop(t+d+.05);
+  };
+  seg(0,.2,480,720);seg(.24,.12,700,690);seg(.42,.4,740,980);seg(.86,.18,900,820);seg(1.08,.9,1000,560,true);
+}
+let crowed=false;
+function crow(){
+  if(!sound||crowed)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){return}
+  const go=()=>{if(crowed||!$("splash"))return;crowed=true;playCrow()};
+  if(ac.state==="running")go();else ac.resume().then(()=>{if(ac.state==="running")go()}).catch(()=>{});
+}
+crow();addEventListener("pointerdown",crow,{once:true});addEventListener("pointerdown",()=>{try{ac&&ac.resume()}catch(e){}},{passive:true});
+setTimeout(()=>{const s=$("splash");if(!s)return;s.style.opacity=0;setTimeout(()=>s.remove(),450)},1700);
+
+/* ---------- theme ---------- */
+const THEMES=[["Dark",[["emerald","Emerald Night","#09110e","#111b17","#2fb58f"],["gold","Black & Gold","#0c0c0e","#16161a","#d9b44a"],["midnight","Midnight","#0b0f1a","#141b2d","#f5c451"],["forest","Forest","#08140f","#0f2119","#e7c35a"],["royal","Royal","#0a0d1f","#131836","#ffcf5c"],["sunset","Sunset","#150d0b","#24150f","#ffb347"],["plum","Plum","#130b1a","#1f1229","#ffc861"],["ocean","Ocean","#06151c","#0c2530","#ffd166"],["graphite","Graphite","#121212","#1c1c1e","#e8c15a"],["amoled","Black","#000000","#0c0c0c","#f5c451"]]],
+ ["Light",[["l-emerald","Emerald","#eef3ef","#ffffff","#0e6b55"],["l-classic","Classic Ivory","#f8f5ec","#fffdf8","#b58a2c"],["light","Cream","#f4f1e9","#ffffff","#b7791f"],["l-mint","Mint","#eef7f3","#ffffff","#0b8f6d"],["l-sky","Sky","#eef4fb","#ffffff","#1672c4"],["l-rose","Rose","#fbf0f1","#ffffff","#b0306a"],["l-lavender","Lavender","#f3f0fb","#ffffff","#6a3fd1"]]]];
+const THEME_IDS=THEMES.flatMap(g=>g[1].map(t=>t[0]));
+const applyMode=m=>{const d=document.documentElement.dataset;if(THEME_IDS.includes(m))d.mode=m;else delete d.mode};
+applyMode(lsGet("egg-theme"));
+
+/* ---------- ledger maths (same rules as before) ---------- */
+const ofKind=(k,pid)=>Object.keys(data).filter(id=>id.startsWith(k)&&(!pid||data[id].pid===pid)).sort();
+const RATE=43;
+const refRate=v=>v.rate>0?v.rate:(v.eggs>0?Math.round(v.amt/v.eggs*100)/100:RATE);
+const rateFrom=(list,day)=>(list||[]).reduce((v,x)=>x.from<=day?x.rate:v,RATE);
+const rateOn=(p,day,kind)=>rateFrom(kind==="Desi"&&p.drates?p.drates:p.rates,day);
+const henMix=p=>{const t=p.ht||"";if(t.length)return{d:(t.match(/D/g)||[]).length,f:(t.match(/F/g)||[]).length};const n=+p.hens||0;return p.type==="Desi"?{d:n,f:0}:{d:0,f:n}};
+const dayEggs=p=>{const m=henMix(p),t=m.d+m.f,per=+p.per||0,de=t?Math.round(per*m.d/t):0;return{de,fe:per-de}};
+const henMixOn=(p,day)=>{const m=henMix(p);(p.adds||[]).forEach(a=>{if(a.date>day){m.d-=+a.d||0;m.f-=+a.f||0}});return{d:Math.max(0,m.d),f:Math.max(0,m.f)}};
+const perOn=(p,day)=>Math.max(0,(+p.per||0)-(p.adds||[]).reduce((s,a)=>a.date>day?s+(+a.e||0):s,0));
+const dayEggsOn=(p,day)=>{const m=henMixOn(p,day),t=m.d+m.f,per=perOn(p,day),de=t?Math.round(per*m.d/t):0;return{de,fe:per-de}};
+const dayAmt=(p,day)=>{const e=dayEggsOn(p,day);return Math.round((e.de*rateOn(p,day,"Desi")+e.fe*rateOn(p,day,"Farmi"))*100)/100};
+const fmtTime=t=>{const [h,m]=String(t).split(":").map(Number);return isNaN(h)?"":((h%12)||12)+":"+String(m||0).padStart(2,"0")+" "+(h<12?"AM":"PM")};
+const daysSince=d=>{const n=Math.max(0,diffDays(d,today()));return isNaN(n)?"":n+" "+T(n===1?"day":"days")};
+const henLabelRaw=p=>{const m=henMix(p),a=[];if(m.d)a.push("Desi "+m.d);if(m.f)a.push("Farm "+m.f);return a.join(" · ")||"Not set"};
+const henLabel=p=>henLabelRaw(p).replace(/Desi|Farm|Not set/g,w=>T(w));
+const rateLabel=p=>{const m=henMix(p),d=rs(rateOn(p,today(),"Desi")),f=rs(rateOn(p,today(),"Farmi"));return m.d&&m.f?T("Desi")+" "+d+" · "+T("Farm")+" "+f:m.d?d:f};
+const dueDay=()=>{const d=new Date();if(d.getHours()*60+d.getMinutes()<21*60+15)d.setDate(d.getDate()-1);return ymd(d)};
+const refDaysTo=(v,end)=>{const last=end<dueDay()?end:dueDay();if(!v.daily)return v.date<=last?1:0;const n=diffDays(v.date,last);return isNaN(n)?0:Math.max(0,n+1)};
+const refAmtTo=(v,end)=>v.daily?Math.round((+v.eggs||0)*refRate(v)*refDaysTo(v,end)*100)/100:(v.date<=end?(+v.amt||0):0);
+const refAmt=v=>v.daily?refAmtTo(v,"9999-12-31"):(+v.amt||0);
+const refEggs=v=>(+v.eggs||0)*(v.daily?refDaysTo(v,"9999-12-31"):1);
+const refSum=list=>list.reduce((s,v)=>s+refAmt(v),0);
+const sumOf=list=>list.reduce((s,v)=>s+(+v.amt||0),0);
+let cache={};
+function ledger(pid){
+  if(cache[pid])return cache[pid];
+  const p=data[pid],out=[],end=dueDay();
+  const d=new Date(p.date+"T00:00:00Z");
+  for(let i=0;!isNaN(d)&&i<3660;i++,d.setUTCDate(d.getUTCDate()+1)){
+    const day=d.toISOString().slice(0,10);if(day>end)break;
+    if(!data["r-"+pid+"-"+day])out.push({date:day,eggs:perOn(p,day),amt:dayAmt(p,day),auto:true});
+  }
+  ofKind("r-",pid).forEach(id=>out.push({...data[id],id}));
+  return cache[pid]=out;
+}
+const refsOf=pid=>ofKind("g-",pid).map(i=>data[i]);
+const adjsOf=()=>ofKind("a-");
+const adjSum=()=>Math.round(adjsOf().reduce((s,id)=>s+(+data[id].amt||0),0)*100)/100;
+const invOf=p=>Math.round(((+p.inv||0)+(p.adds||[]).reduce((s,a)=>s+(+a.inv||0),0))*100)/100;
+const inflow=pid=>Math.round((sumOf(ledger(pid))+refSum(refsOf(pid)))*100)/100;
+const outsOf=pid=>ofKind("w-",pid).map(i=>data[i]);
+const balance=pid=>Math.round((sumOf(ledger(pid))+refSum(refsOf(pid))-sumOf(outsOf(pid)))*100)/100;
+const balanceTo=(pid,end)=>Math.round((sumOf(ledger(pid).filter(r=>r.date<=end))+refsOf(pid).reduce((s,v)=>s+refAmtTo(v,end),0)-sumOf(outsOf(pid).filter(w=>w.date<=end)))*100)/100;
+const todayEarn=pid=>{const p=data[pid];if(p.date>dueDay())return 0;return dayAmt(p,today())+refsOf(pid).filter(v=>v.daily&&v.date<=dueDay()).reduce((s,v)=>s+(+v.eggs||0)*refRate(v),0)};
+function series(pids,from,to){
+  const days=[],idx={};
+  for(let d=from;d<=to;d=addDays(d,1)){idx[d]=days.length;days.push({day:d,eggs:0,amt:0,out:0})}
+  const last=to<dueDay()?to:dueDay();
+  pids.forEach(pid=>{
+    ledger(pid).forEach(r=>{const i=idx[r.date];if(i!=null){days[i].eggs+=+r.eggs||0;days[i].amt+=+r.amt||0}});
+    refsOf(pid).forEach(v=>{
+      if(v.daily){for(let d=v.date<from?from:v.date;d<=last;d=addDays(d,1)){const i=idx[d];if(i!=null){days[i].eggs+=+v.eggs||0;days[i].amt+=(+v.eggs||0)*refRate(v)}}}
+      else{const i=idx[v.date];if(i!=null){days[i].eggs+=+v.eggs||0;days[i].amt+=+v.amt||0}}
+    });
+    outsOf(pid).forEach(w=>{const i=idx[w.date];if(i!=null)days[i].out+=+w.amt||0});
+  });
+  return days;
+}
+const people=()=>ofKind("p-");
+const colorOf=pid=>{const p=data[pid],i=people().indexOf(pid);return AVC[(p.ci!==undefined?p.ci:i)%AVC.length]};
+const initials=n=>String(n||"?").trim().split(/\s+/).slice(0,2).map(w=>w[0]||"").join("").toUpperCase()||"?";
+const avatar=(pid,lg)=>{const a=el("span",initials(data[pid].name),"av"+(lg?" lg":""));a.style.setProperty("--c",colorOf(pid));a.setAttribute("aria-hidden","true");return a};
+
+/* ---------- storage ---------- */
+/* ---------- history (change log) ---------- */
+const HL={p:"Depositor",r:"Corrected day",g:"Referral",w:"Withdrawal",a:"Grand total change"};
+function hsum(k,v){
+  const o={};
+  if(k==="p"){const m=henMix(v);o.Name=v.name;o["Deposit date"]=v.date;if(v.time)o.Time=fmtTime(v.time);o.Hens=henLabelRaw(v);o["Eggs per day"]=String(v.per);
+    if(m.d)o["Desi rate"]=rs(rateOn(v,"9999-12-31","Desi"));if(m.f)o["Farm rate"]=rs(rateOn(v,"9999-12-31","Farmi"));
+    o.Investment=rs(+v.inv||0);o["Referral section"]=v.ref?"On":"Off";o["Hens added"]=String((v.adds||[]).length)}
+  else if(k==="r"){o.Date=v.date;o.Eggs=String(v.eggs);o.Amount=rs(+v.amt||0)}
+  else if(k==="g"){o["Referral name"]=v.who||"";o.Date=v.date;o.Eggs=String(v.eggs);o["Rate per egg"]=rs(refRate(v));o["Repeats daily"]=v.daily?"Yes":"No"}
+  else if(k==="w"){o.Date=v.date;o.Amount=rs(+v.amt||0)}
+  else if(k==="a"){o.Amount=(v.amt<0?"− ":"+ ")+rs(Math.abs(+v.amt||0));o.Note=v.note||"";o.Date=v.date;if(v.t)o.Type=v.t==="d"?"Desi":"Farm"}
+  return o;
+}
+function histEntry(id,old,val){
+  if(quiet||id.startsWith("h-"))return null;
+  const k=id[0];if(!HL[k])return null;
+  const a=!old?"add":!val?"del":"edit",v=val||old,pid=k==="p"?id:v.pid,nm=(k==="p"?v.name:(data[pid]||{}).name)||"";
+  const so=old?hsum(k,old):{},sn=val?hsum(k,val):{},d=[];
+  if(a==="add")Object.keys(sn).forEach(l=>d.push([l,"",sn[l]]));
+  else if(a==="del")Object.keys(so).forEach(l=>d.push([l,so[l],""]));
+  else Object.keys(sn).forEach(l=>{if(String(so[l])!==String(sn[l]))d.push([l,so[l]==null?"":so[l],sn[l]])});
+  if(a==="edit"&&!d.length)return null;
+  return ["h-"+Date.now()+"-"+Math.random().toString(36).slice(2,6),{ts:Date.now(),k,a,pid,nm,d}];
+}
+async function put(id,val){
+  const old=data[id],next={...data};val===null?delete next[id]:next[id]=val;
+  const h=histEntry(id,old,val);
+  if(col){val===null?await col.doc(id).delete():await col.doc(id).set(val);if(h)await col.doc(h[0]).set(h[1])}
+  if(h)next[h[0]]=h[1];
+  const hs=Object.keys(next).filter(x=>x.startsWith("h-")).sort();
+  if(hs.length>600)for(const x of hs.slice(0,hs.length-500)){delete next[x];if(col)await col.doc(x).delete()}
+  if(!col)lsSet(KEY,JSON.stringify(next));
+  setData(next);
+}
+async function putMany(entries){
+  const next={...data};
+  for(const [id,val] of entries){next[id]=val;if(col)await col.doc(id).set(val)}
+  if(!col)lsSet(KEY,JSON.stringify(next));
+  setData(next);
+}
+function setData(n){data=n;cache={};render()}
+
+/* ---------- UI helpers ---------- */
+function modal(title,nodes,actions){
+  const o=el("div",null,"scrim"),p=el("div",null,"sheet"),r=el("div",null,"acts");
+  p.setAttribute("role","dialog");p.setAttribute("aria-modal","true");p.setAttribute("aria-label",title);
+  p.append(el("h3",title),...nodes,r);
+  const close=()=>{o.remove();document.removeEventListener("keydown",esc)};
+  const esc=e=>{if(e.key==="Escape")close()};document.addEventListener("keydown",esc);
+  o.onclick=e=>{if(e.target===o)close()};
+  actions.forEach(([t,fn,cls])=>{const b=btn(t,async()=>{if(!fn)return close();b.disabled=true;try{if(await fn()!==false)close()}catch(e){note("Not saved","Check your internet connection and try again.")}b.disabled=false},"btn"+(cls?" "+cls:""));r.append(b)});
+  o.append(p);document.body.append(o);
+  const first=p.querySelector("input,select,textarea");if(first&&matchMedia("(min-width:641px)").matches)first.focus();
+  return close;
+}
+const note=(t,m)=>modal(t,[el("p",m)],[["OK",null,"pri"]]);
+let fid=0;
+function field(label,type,value,opts){
+  const l=el("label",null,"fld"),id="fx"+(++fid),i=el(opts?"select":"input");i.id=id;l.htmlFor=id;l.append(el("span",label));
+  if(opts)opts.forEach(([v,t])=>{const o=el("option",t);o.value=v;i.append(o)});else i.type=type;
+  if(type==="number"){i.min=0;i.inputMode="decimal"}
+  i.value=value==null?"":value;l.append(i);return [l,i];
+}
+const two=(...n)=>{const d=el("div",null,"two");d.append(...n);return d};
+function toast(t){const x=el("div",t,"toast");x.setAttribute("role","status");document.body.append(x);setTimeout(()=>x.remove(),2200)}
+async function copyText(text,label){
+  try{await navigator.clipboard.writeText(text);toast(label||"Copied");return}catch(e){}
+  const ta=el("textarea");ta.value=text;ta.readOnly=true;
+  modal("Copy this text",[el("p","Select all and copy."),ta],[["Done",null,"pri"]]);setTimeout(()=>{ta.focus();ta.select()},50);
+}
+async function saveFile(filename,text){
+  if(window.AndroidBridge&&AndroidBridge.saveFile){try{const where=AndroidBridge.saveFile(filename,text);if(where){toast("Saved to "+where);return}}catch(e){}}
+  if(dl){try{await dl.save({filename,data:text});return}catch(e){if(e&&(e.code==="declined"||e.code==="rate_limited"))return}}
+  const ta=el("textarea");ta.value=text;ta.readOnly=true;
+  modal("Save "+filename,[el("p","Downloads are not available here. Copy this text and save it as "+filename+"."),ta],[["Copy",()=>copyText(text),"pri"],["Close"]]);
+}
+const csv=rows=>rows.map(r=>r.map(c=>{const s=String(c==null?"":c);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s}).join(",")).join("\n");
+
+/* ---------- forms ---------- */
+function personForm(id){
+  const v=data[id]||{name:"",date:today(),hens:"",per:""},m=id?henMix(v):{d:"",f:""};
+  const [a,name]=field("Name","text",v.name);name.maxLength=60;
+  const [b,date]=field("Date of deposit","date",v.date),[c,time]=field("Time","time",v.time||(id?"":new Date().toTimeString().slice(0,5)));
+  const [d1,dh]=field("Desi hens","number",m.d),[f1,fh]=field("Farm hens","number",m.f);
+  const [e,per]=field("Eggs per day","number",v.per);
+  const [l1,dRate]=field("Desi egg rate (Rs)","number",rateOn(v,today(),"Desi")),[l2,fRate]=field("Farm egg rate (Rs)","number",rateOn(v,today(),"Farmi"));
+  const [r,ref]=field("Referral eggs","",v.ref?"yes":"no",[["no","Off"],["yes","On (show referral section)"]]);
+  const [iv,invF]=field("Investment in the first hens (Rs)","number",v.inv||"");
+  let perTouched=!!id;per.oninput=()=>perTouched=true;
+  const sync=()=>{l1.hidden=!(+dh.value>0);l2.hidden=!(+fh.value>0)};
+  dh.oninput=fh.oninput=()=>{if(!perTouched)per.value=(Math.floor(+dh.value)||0)+(Math.floor(+fh.value)||0);sync()};sync();
+  modal(id?T("Edit")+" "+v.name:"Add depositor",[a,two(b,c),two(d1,f1),e,two(l1,l2),iv,r,el("p","Eggs are added automatically every day at 9:15 pm. Desi eggs use the Desi rate, Farm eggs the Farm rate. A changed rate applies from today.","hint")],[["Cancel"],["Save",async()=>{
+    const d=Math.max(0,Math.floor(+dh.value||0)),f=Math.max(0,Math.floor(+fh.value||0));
+    if(!name.value.trim()||!date.value||!(d+f>0)){note("Missing details","Name, date and at least one hen are required.");return false}
+    const nd=+dRate.value>0?+dRate.value:RATE,nf=+fRate.value>0?+fRate.value:RATE;
+    const baseF=v.rates||[],baseD=v.drates||baseF;
+    const upd=(list,nr,used,cur)=>used&&nr!==cur?[...list.filter(x=>x.from!==today()),{from:data[id]?today():"0000-00-00",rate:nr}]:list;
+    const rates=upd(baseF,nf,f>0,rateOn(v,today(),"Farmi")),drates=upd(baseD,nd,d>0,rateOn(v,today(),"Desi"));
+    const ids=people(),NC=AVC.length,used=new Set(ids.map((k,i)=>data[k].ci!==undefined?data[k].ci:i%NC));
+    let ci=0;while(used.has(ci)&&ci<NC)ci++;ci=data[id]?(data[id].ci!==undefined?data[id].ci:ids.indexOf(id)%NC):ci%NC;
+    const ht="D".repeat(d)+"F".repeat(f),nid=id||"p-"+Date.now();
+    await put(nid,{...(data[id]||{}),ci,rates,drates,ht,pic:v.pic||"m",name:name.value.trim().slice(0,60),date:date.value,time:time.value,hens:d+f,ref:ref.value==="yes"||!!(id&&ofKind("g-",id).length),type:d&&f?"Mixed":d?"Desi":"Farmi",per:Math.max(0,Math.floor(+per.value||0)),inv:Math.max(0,+invF.value||0)});
+    tone([660,880],.1);toast(id?"Saved":"Depositor added");if(!id){view="p:"+nid;render()}
+  },"pri"]]);
+}
+function eggForm(pid,day){
+  const p=data[pid];
+  const [a,date]=field("Date","date",day||dueDay()),[b,eggs]=field("Eggs","number",p.per),[c,amt]=field("Amount for these eggs (Rs)","number",dayAmt(p,today()));
+  date.max=today();
+  const load=()=>{const r=data["r-"+pid+"-"+date.value];eggs.value=r?r.eggs:perOn(p,date.value);amt.value=r?r.amt:dayAmt(p,date.value)};
+  date.onchange=load;eggs.oninput=()=>amt.value=Math.round((+eggs.value||0)*(perOn(p,date.value)>0?dayAmt(p,date.value)/perOn(p,date.value):rateOn(p,date.value))*100)/100;load();
+  modal("Correct a day",[el("p",p.name,"hint"),a,two(b,c),el("p","Use this when a day was different. It replaces the automatic figure for that date.","hint")],[["Cancel"],["Save",async()=>{
+    if(!date.value||date.value>today()){note("Check the date","Choose today or an earlier date.");return false}
+    await put("r-"+pid+"-"+date.value,{pid,date:date.value,eggs:Math.max(0,Math.floor(+eggs.value||0)),amt:Math.max(0,+amt.value||0)});tone([523,784,1047],.09);toast("Day corrected");
+  },"pri"]]);
+}
+function refForm(pid,id){
+  const v=data[id]||{who:"",date:today(),eggs:"",amt:""};
+  const [n,who]=field("Referred person's name","text",v.who||""),[a,date]=field("Date","date",v.date),[b,eggs]=field("Eggs","number",v.eggs),[c,rate]=field("Rate per egg (Rs)","number",id?refRate(v):rateOn(data[pid],today()));
+  date.max=today();who.maxLength=60;
+  const [t,mode]=field("Add these eggs","",v.daily?"daily":"once",[["once","One time only"],["daily","Every day at 9:15 pm"]]);
+  modal(id?"Edit referral":"New referral",[n,two(a,t),two(b,c)],[["Cancel"],["Save",async()=>{
+    if(!who.value.trim()){note("Name needed","Enter the referred person's name.");return false}
+    if(!(+rate.value>0)){note("Rate needed","Enter the rate per egg.");return false}
+    if(!date.value||date.value>today()){note("Check the date","Choose today or an earlier date.");return false}
+    const e=Math.max(0,Math.floor(+eggs.value||0));
+    await put(id||"g-"+pid+"-"+Date.now(),{pid,who:who.value.trim(),date:date.value,eggs:e,rate:+rate.value,amt:Math.round(e*+rate.value*100)/100,daily:mode.value==="daily"});tone([523,784,1047],.09);toast("Referral saved");
+  },"pri"]]);
+}
+function cashForm(pid){
+  const [a,amt]=field("Amount to withdraw (Rs)","number","");
+  const [b,date]=field("Date","date",today());date.max=today();
+  modal("Withdraw",[el("p",data[pid].name+"\n"+T("Available")+": "+rs(balance(pid))),two(a,b)],[["Cancel"],["Save",async()=>{
+    const x=+amt.value;
+    if(!(x>0)){note("Enter an amount","The amount must be more than zero.");return false}
+    if(x>balance(pid)){note("Amount too high","Only "+rs(balance(pid))+" is available.");return false}
+    await put("w-"+Date.now(),{pid,date:date.value&&date.value<=today()?date.value:today(),amt:x});tone([660,880],.1);toast("Withdrawal saved · New balance "+rs(balance(pid)));
+  },"pri"]]);
+}
+const henType=(d,f)=>d&&f?"Mixed":d?"Desi":"Farmi";
+function henForm(pid){
+  const p=data[pid];
+  const [a,type]=field("Hen type","","Desi",[["Desi","Desi"],["Farmi","Farm"]]);
+  const [b,num]=field("Number of hens","number",1);
+  const [c,date]=field("Date added","date",today());date.max=today();date.min=p.date;
+  const [d,egg]=field("Eggs per day from them","number",1);
+  const [e,rate]=field("Rate per egg (Rs)","number",rateOn(p,today(),"Desi"));
+  const [g,invH]=field("Investment in these hens (Rs)","number","");
+  let touched=false;egg.oninput=()=>touched=true;
+  num.oninput=()=>{if(!touched)egg.value=Math.floor(+num.value)||0};
+  const sync=()=>{rate.value=rateOn(p,date.value||today(),type.value)};type.onchange=sync;date.onchange=sync;
+  modal(T("New hen")+" · "+p.name,[a,two(b,c),two(d,e),g,el("p","From the chosen date these hens lay eggs every day at 9:15 pm, combined with the hens already here. Earlier days stay as they were. A changed rate applies to all hens of this type from that date.","hint")],[["Cancel"],["Save",async()=>{
+    const n=Math.floor(+num.value||0),ev=Math.max(0,Math.floor(+egg.value||0)),day=date.value;
+    if(!(n>0)){note("Enter hens","The number of hens must be more than zero.");return false}
+    if(!day||day>today()||day<p.date){note("Check the date","Choose a date between the deposit date and today.");return false}
+    const isD=type.value==="Desi",m=henMix(p),nd=m.d+(isD?n:0),nf=m.f+(isD?0:n),key=isD?"drates":"rates";
+    const np={...p,ht:"D".repeat(nd)+"F".repeat(nf),hens:nd+nf,per:(+p.per||0)+ev,type:henType(nd,nf)};
+    const cur=rateOn(p,day,type.value),nr=+rate.value>0?+rate.value:cur;let rk="";
+    if(nr!==cur){const list=(isD?(p.drates||p.rates):p.rates)||[];np[key]=[...list.filter(x=>x.from!==day),{from:day,rate:nr}].sort((x,y)=>x.from<y.from?-1:x.from>y.from?1:0);rk=key}
+    np.adds=[...(p.adds||[]),{id:"h"+Date.now(),date:day,d:isD?n:0,f:isD?0:n,e:ev,rk,inv:Math.max(0,+invH.value||0)}];
+    await put(pid,np);tone([523,784,1047],.09);toast("Added · "+np.hens+" hens, "+np.per+" eggs/day, "+rs(dayAmt(data[pid],today()))+"/day");
+  },"pri"]]);
+}
+function invForm(pid){
+  const p=data[pid],[a,inv]=field("Investment in the first hens (Rs)","number",p.inv||"");
+  modal(T("Investment")+" · "+p.name,[a,el("p","Money put into the hens when this depositor joined. Hens added later with New hen carry their own investment. Withdrawals never change break-even.","hint")],[["Cancel"],["Save",async()=>{await put(pid,{...data[pid],inv:Math.max(0,+inv.value||0)});toast("Investment saved")},"pri"]]);
+}
+function delHen(pid,aid){
+  const p=data[pid],a=(p.adds||[]).find(x=>x.id===aid);if(!a)return;
+  confirmDel("Remove these hens?",(a.d?a.d+" Desi":a.f+" Farm")+" hens added on "+nice(a.date)+". Totals go back as if they were never added.",async()=>{
+    const m=henMix(p),nd=Math.max(0,m.d-(+a.d||0)),nf=Math.max(0,m.f-(+a.f||0));
+    const np={...p,adds:p.adds.filter(x=>x.id!==aid),ht:"D".repeat(nd)+"F".repeat(nf),hens:nd+nf,per:Math.max(0,(+p.per||0)-(+a.e||0)),type:henType(nd,nf)};
+    if(a.rk&&np[a.rk])np[a.rk]=np[a.rk].filter(x=>x.from!==a.date);
+    await put(pid,np);toast("Hens removed");
+  });
+}
+const confirmDel=(title,msg,fn)=>modal(title,[el("p",msg)],[["Keep"],["Delete",fn,"danger"]]);
+function removePerson(pid){
+  confirmDel("Delete "+data[pid].name+"?","This removes the depositor and every entry, referral and withdrawal. It cannot be undone.",async()=>{
+    view=backTo;
+    quiet=true;try{for(const id of [...ofKind("r-",pid),...ofKind("g-",pid),...ofKind("w-",pid)])await put(id,null)}finally{quiet=false}
+    await put(pid,null);
+    toast("Deleted");
+  });
+}
+function statement(pid){
+  const p=data[pid],recs=ledger(pid),eggs=recs.reduce((s,r)=>s+(+r.eggs||0),0),refs=refsOf(pid),out=sumOf(outsOf(pid));
+  const last7=series([pid],addDays(dueDay(),-6),dueDay());
+  const lines=["*Egg Ledger · "+p.name+"*","Deposit: "+nice(p.date)+" ("+daysSince(p.date)+")","Hens: "+henLabel(p),"Daily eggs: "+p.per+" · "+rs(dayAmt(p,today()))+"/day","",
+    "Eggs so far: "+eggs+" = "+rs(sumOf(recs))];
+  if(refs.length)lines.push("Referral: "+refs.reduce((s,v)=>s+refEggs(v),0)+" eggs = "+rs(refSum(refs)));
+  lines.push("Withdrawn: "+rs(out),"*Balance: "+rs(balance(pid))+"*","","Last 7 days:");
+  last7.forEach(d=>lines.push(short(d.day)+": "+d.eggs+" eggs, "+rs(d.amt)+(d.out?" (withdrawn "+rs(d.out)+")":"")));
+  lines.push("","Updated "+nice(dueDay())+", 9:15 pm");
+  return lines.join("\n");
+}
+function shareSheet(pid){
+  const text=statement(pid),ta=el("textarea");ta.value=text;ta.readOnly=true;
+  const wa=el("a","Open in WhatsApp","btn");wa.href="https://wa.me/?text="+encodeURIComponent(text);wa.target="_blank";wa.rel="noopener";
+  const row=el("div",null,"row");row.append(btn("Copy statement",()=>copyText(text,"Statement copied"),"btn pri"),wa);
+  modal("Statement",[ta,row],[["Close"]]);
+}
+
+/* ---------- chart ---------- */
+function chart(points,key){
+  const wrap=el("div",null,"chart"),plot=el("div",null,"plot"),n=points.length;
+  const max=Math.max(1,...points.map(p=>p.amt)),W=n*10,H=100;
+  let s='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" role="img" aria-label="Daily earnings bar chart">';
+  [25,50,75].forEach(y=>s+='<line x1="0" x2="'+W+'" y1="'+y+'" y2="'+y+'" vector-effect="non-scaling-stroke"/>');
+  const sel=chartSel[key]!=null&&chartSel[key]<n?chartSel[key]:n-1;
+  points.forEach((p,i)=>{const h=Math.max(p.amt>0?1.5:0,p.amt/max*(H-4));s+='<rect data-i="'+i+'" x="'+(i*10+1.5)+'" y="'+(H-h)+'" width="7" height="'+h+'" class="'+(i===sel?"sel":"")+'"><title>'+short(p.day)+": "+rs(p.amt)+'</title></rect>'});
+  plot.innerHTML=s+"</svg>";plot.append(el("span",rs(Math.round(max)),"ymax"));
+  const xl=el("div",null,"xl");xl.append(el("span",short(points[0].day)),el("span",short(points[n-1].day)));
+  const ro=el("div",null,"readout");
+  const show=i=>{const p=points[i];ro.replaceChildren(el("span",nice(p.day)),(()=>{const b=el("span");b.append(el("b",rs(p.amt))," · "+p.eggs+" eggs"+(p.out?" · withdrawn "+rs(p.out):""));return b})())};
+  show(sel);
+  plot.querySelector("svg").onclick=e=>{const i=e.target.dataset&&e.target.dataset.i;if(i==null)return;chartSel[key]=+i;plot.querySelectorAll("rect").forEach(r=>r.classList.toggle("sel",r.dataset.i===i));show(+i)};
+  wrap.append(plot,xl,ro);return wrap;
+}
+const kpi=(label,value,sub,cls)=>{const k=el("div",null,"kpi"+(cls?" "+cls:""));k.append(el("small",label),el("b",value));if(sub){const s=el("div",null,"sub");sub.forEach(x=>s.append(x));k.append(s)}return k};
+const mix=(d,f)=>{const a=el("span"),b=el("span");a.append(el("i",null,"dot d"),T("Desi")+" "+d);b.append(el("i",null,"dot f"),T("Farm")+" "+f);return [a,b]};
+const panel=(title,right)=>{const p=el("section",null,"panel"),h=el("header");h.append(el("h3",title));if(right)h.append(right);p.append(h);return p};
+const segc=(opts,cur,fn)=>{const s=el("div",null,"seg");opts.forEach(([v,t])=>{const b=btn(t,()=>fn(v),"");b.setAttribute("aria-pressed",String(v===cur));s.append(b)});return s};
+const emptyState=(msg,action)=>{const e=el("div",null,"empty");e.append(el("div",null,"egg"),el("p",msg));if(action)e.append(action);return e};
+
+/* ---------- views ---------- */
+function typeSplit(pid){
+  const p=data[pid];let d=0,f=0;
+  ledger(pid).forEach(r=>{
+    const e=dayEggsOn(p,r.date),da=e.de*rateOn(p,r.date,"Desi"),fa=e.fe*rateOn(p,r.date,"Farmi"),tot=da+fa,m=henMixOn(p,r.date),cnt=m.d+m.f;
+    const sh=tot>0?da/tot:(cnt?m.d/cnt:0),a=+r.amt||0,dv=Math.round(a*sh*100)/100;
+    d+=dv;f+=a-dv;
+  });
+  return{d,f};
+}
+function totals(){
+  let hens=0,per=0,earn=0,eg=0,dH=0,fH=0,dE=0,fE=0,out=0,td=0,gr=0,gd=0,gf=0,rf=0;
+  people().forEach(pid=>{const p=data[pid],recs=ledger(pid),m=henMix(p),e=dayEggs(p),sp=typeSplit(pid);
+    hens+=+p.hens||0;per+=+p.per||0;eg+=recs.reduce((s,r)=>s+(+r.eggs||0),0);dH+=m.d;fH+=m.f;dE+=e.de;fE+=e.fe;
+    out+=sumOf(outsOf(pid));earn+=balance(pid);td+=todayEarn(pid);gr+=inflow(pid);gd+=sp.d;gf+=sp.f;rf+=refSum(refsOf(pid))});
+  let ad=0,af=0,ao=0;adjsOf().forEach(id=>{const a=data[id],x=+a.amt||0;if(a.t==="d")ad+=x;else if(a.t==="f")af+=x;else ao+=x});
+  const R=x=>Math.round(x*100)/100;
+  return {hens,per,earn,eg,dH,fH,dE,fE,out,td,gd:R(gd+ad),gf:R(gf+af),go:R(rf+ao),grand:R((gr+adjSum()))};
+}
+function grandTile(t){
+  const k=kpi("Grand total",rs(t.grand)),g=el("div",null,"gsub");
+  [["f","Farm",t.gf],["d","Desi",t.gd]].forEach(([kind,lab,val])=>{
+    const b=btn("",()=>grandForm(kind),"");b.className="";
+    b.append(el("span",T(lab)+" ✎","gl"),el("span",rs(val),"gv"));
+    b.setAttribute("aria-label",T(kind==="d"?"Desi eggs subtotal":"Farm eggs subtotal")+" "+rs(val));
+    g.append(b)});
+  k.append(g);return k;
+}
+function grandForm(kind){
+  if(kind!=="d"&&kind!=="f")kind=undefined;
+  const kl=kind==="d"?"Desi eggs subtotal":kind==="f"?"Farm eggs subtotal":"";
+  const cur=()=>{const t=totals();return kind==="d"?t.gd:kind==="f"?t.gf:t.grand};
+  const [b,mode]=field("Action","","add",[["add","Add (+)"],["sub","Subtract (−)"]]);
+  const [a,amt]=field("Amount (Rs)","number","");
+  const [c,why]=field("Note: why is this change made?","text","");why.maxLength=200;why.placeholder="e.g. cash received, correction";
+  const info=el("p");const paint=()=>{info.textContent=(kl?T(kl)+": "+rs(cur())+"\n":"")+T("Grand total")+": "+rs(totals().grand)+"\n"+(kl?"This change is also added to / subtracted from the Grand total.":"This is all money earned so far. Withdrawals do not reduce it.")};paint();
+  const hl=el("div",null,"list"),ids=adjsOf().filter(id=>!kind||data[id].t===kind).sort().reverse();
+  const row=id=>{const v=data[id],r=el("div",null,"li"),g=el("div",null,"grow");
+    g.append(el("div",v.note||"No note","t"),el("div",nice(v.date)+(v.t&&!kind?" · "+T(v.t==="d"?"Desi":"Farm"):""),"s"));
+    const x=btn("Delete",()=>confirmDel("Delete this change?",(v.note||"No note")+": "+(v.amt<0?"− ":"+ ")+rs(Math.abs(+v.amt||0)),async()=>{await put(id,null);r.remove();paint();toast("Change removed")}),"btn sm danger");
+    r.append(g,el("span",(v.amt<0?"− ":"+ ")+rs(Math.abs(+v.amt||0)),"amt "+(v.amt<0?"out":"in")),x);return r};
+  ids.forEach(id=>hl.append(row(id)));
+  const nodes=[info,two(b,a),c];
+  if(ids.length)nodes.push(el("div","Earlier changes","eyebrow"),hl);
+  modal(kl?T("Edit")+" "+T(kl):"Edit grand total",nodes,[["Cancel"],["Save",async()=>{
+    const x=+amt.value;
+    if(!(x>0)){note("Enter an amount","The amount must be more than zero.");return false}
+    if(!why.value.trim()){note("Note needed","Write a short note so you remember why the total changed.");return false}
+    const signed=mode.value==="sub"?-x:x;
+    if(cur()+signed<0||totals().grand+signed<0){note("Amount too high","The total cannot go below zero.");return false}
+    await put("a-"+Date.now(),{date:today(),amt:signed,note:why.value.trim().slice(0,200),...(kind?{t:kind}:{})});
+    tone([660,880],.1);toast("Grand total · "+rs(totals().grand));
+  },"pri"]]);
+}
+function vHome(m){
+  const t=totals(),ids=people();
+  const h=el("div",null,"vhead"),hd=el("div");hd.append(el("div","My personal investment record","eyebrow"),el("h2","Egg Ledger"));h.append(hd);m.append(h);
+  const k=el("div",null,"htiles");
+  k.append(kpi("Total hens",String(t.hens),mix(t.dH,t.fH)),kpi("Daily eggs",String(t.per),mix(t.dE,t.fE)),kpi("Total eggs",t.eg.toLocaleString("en-PK")),kpi("Today's earning",rs(t.td),[el("span",dueDay()===today()?"Added at 9:15 pm":"Will be added at 9:15 pm")]),grandTile(t));
+  m.append(k);
+  const s=el("div",null,"strip");s.id="strip";
+  ids.forEach(pid=>{
+    const p=data[pid],recs=ledger(pid),eggs=recs.reduce((a,r)=>a+(+r.eggs||0),0),refs=refsOf(pid),rA=refSum(refs),eA=sumOf(recs),out=sumOf(outsOf(pid));
+    const c=el("article",null,"mcard");c.style.setProperty("--c",colorOf(pid));
+    const mh=el("div",null,"mh"),nm=btn("",()=>go("p:"+pid),"nm");nm.append(el("h3",p.name),el("div","Open full page ›","hint"));nm.setAttribute("aria-label","Open "+p.name);
+    const more=btn("",()=>go("p:"+pid),"btn icon");more.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>';more.setAttribute("aria-label","Options for "+p.name);
+    mh.append(avatar(pid),nm,btn("Edit",()=>personForm(pid),"btn sm"),more);
+    const mb=el("div",null,"mb"),dl_=el("dl",null,"facts");
+    [["Date of deposit",nice(p.date)+(p.time?", "+fmtTime(p.time):"")],["Invested for",daysSince(p.date)],["Total hens",String(p.hens)],["Hen type",henLabel(p)],["Daily eggs",String(p.per)],["Rate per egg",rateLabel(p)],["Daily earning",rs(todayEarn(pid))],["Eggs so far",eggs.toLocaleString("en-PK")],["Eggs amount",rs(eA)],...((p.ref||refs.length)?[["Referral amount",rs(rA)]]:[]),["Total withdrawn",rs(out)]].forEach(([a,b])=>dl_.append(el("dt",a),el("dd",b)));
+    mb.append(dl_);
+    if(p.ref||refs.length){const r=el("div",null,"mref");r.append(el("b","Refer eggs","h"));
+      refs.forEach(v=>{const d=el("div");d.append(el("span",v.who||"Unnamed"),el("span",v.eggs+" × "+refRate(v)+(v.daily?" /day":"")));r.append(d)});
+      if(!refs.length)r.append(el("span","No referrals yet","muted"));
+      const a=btn("+ Add referral",()=>refForm(pid),"btn sm");a.style.marginTop="6px";r.append(a);mb.append(r)}
+    const acts=el("div",null,"row");acts.append(btn("Withdraw",()=>cashForm(pid),"btn sm"),btn("+ New hen",()=>henForm(pid),"btn sm"),btn("Share",()=>shareSheet(pid),"btn sm"));mb.append(acts);
+    const tot=el("div",null,"mtotal");tot.append(el("span","Balance"),el("b",rs(eA+rA-out)));
+    c.append(mh,mb,tot);s.append(c);
+  });
+  const a=btn("",()=>personForm(),"addcard");a.append(el("span","+"),el("span","Add new name"));a.disabled=!ready;s.append(a);
+  m.append(s);s.scrollLeft=stripX;s.onscroll=()=>stripX=s.scrollLeft;
+}
+function vOverview(m){
+  const t=totals(),ids=people();
+  const h=el("div",null,"vhead"),hd=el("div");hd.append(el("div","Overview","eyebrow"),el("h2",T("Updated")+" "+nice(dueDay())));h.append(hd);
+  if(ids.length)h.append(btn("+ Add depositor",()=>personForm(),"btn pri"));
+  m.append(h);
+  if(!ids.length){const p=panel("Get started");p.append(emptyState(ready?"No depositors yet. Add the first one and eggs will be counted from the deposit date.":"Loading your records…",ready?btn("+ Add depositor",()=>personForm(),"btn pri"):null));m.append(p);return}
+  const tk=el("div",null,"kpis");tk.append(kpi("Today's earning",rs(t.td),[el("span",dueDay()===today()?"Added at 9:15 pm":"Will be added at 9:15 pm"),el("span",T("Daily eggs")+" "+t.per)],"hero"));m.append(tk);
+  const gp=el("div",null,"grid");
+  ids.forEach(pid=>{
+    const p=data[pid],eggs=ledger(pid).reduce((a,r)=>a+(+r.eggs||0),0),out=sumOf(outsOf(pid));
+    const c=el("article",null,"mcard");c.style.setProperty("--c",colorOf(pid));
+    const mh=el("div",null,"mh"),nm=btn("",()=>go("p:"+pid),"nm");nm.append(el("h3",p.name),el("div","Open full page ›","hint"));nm.setAttribute("aria-label","Open "+p.name);
+    mh.append(avatar(pid),nm);
+    const mb=el("div",null,"mb"),dl_=el("dl",null,"facts");
+    [["Earning per day",rs(todayEarn(pid))],["Hens",p.hens+" · "+henLabel(p)],["Eggs per day",String(p.per)],["Eggs so far",eggs.toLocaleString("en-PK")],["Total withdrawn",rs(out)]].forEach(([a,b])=>dl_.append(el("dt",a),el("dd",b)));
+    mb.append(dl_);
+    const tot=el("div",null,"mtotal");tot.append(el("span","Grand total"),el("b",rs(inflow(pid))));
+    c.append(mh,mb,tot);gp.append(c)});
+  m.append(gp);
+  const pts=series(ids,addDays(dueDay(),-(range-1)),dueDay()),sum=pts.reduce((s,p)=>s+p.amt,0),eggs=pts.reduce((s,p)=>s+p.eggs,0),wd=pts.reduce((s,p)=>s+p.out,0);
+  const cp=panel("Earnings",segc([[7,"7 days"],[30,"30 days"],[90,"90 days"]],range,v=>{range=v;chartSel.all=null;render()}));
+  const st=el("div",null,"stats");[["Earned",rs(sum)],["Eggs",eggs.toLocaleString("en-PK")],["Average per day",rs(sum/range)],["Withdrawn",rs(wd)]].forEach(([a,b])=>{const d=el("div");d.append(el("b",b),a);st.append(d)});
+  cp.append(st,chart(pts,"all"));m.append(cp);
+  const cols=el("div",null,"cols");
+  const rp=panel("Depositors by balance",null),list=el("div",null,"list");
+  const bals=ids.map(pid=>[pid,balance(pid)]).sort((a,b)=>b[1]-a[1]),top=Math.max(1,...bals.map(x=>x[1]));
+  bals.slice(0,6).forEach(([pid,b])=>{const r=btn("",()=>go("p:"+pid),"li"),g=el("div",null,"grow"),bar=el("div",null,"bar"),i=el("i");i.style.width=Math.max(2,b/top*100)+"%";bar.append(i);
+    g.append(el("div",data[pid].name,"t"),bar);r.append(avatar(pid),g,el("span",rs(b),"amt"));list.append(r)});
+  rp.append(list);
+  const ap=panel("Recent activity"),al=el("div",null,"list"),acts=[...ofKind("w-"),...ofKind("g-"),...ofKind("r-")].map(id=>({id,...data[id]})).filter(x=>data[x.pid]).sort((a,b)=>String(b.date).localeCompare(String(a.date))||b.id.localeCompare(a.id)).slice(0,7);
+  if(!acts.length)al.append(el("p","Withdrawals, referrals and corrected days will show here.","muted"));
+  acts.forEach(x=>{const r=el("div",null,"li"),g=el("div",null,"grow"),k=x.id[0],nm=data[x.pid].name;
+    g.append(el("div",k==="w"?"Withdrawal":k==="g"?T("Referral")+" · "+(x.who||"Unnamed"):"Corrected day","t"),el("div",nm+" · "+nice(x.date)+(k==="g"&&x.daily?" · daily":""),"s"));
+    r.append(g,el("span",(k==="w"?"− ":"+ ")+rs(k==="g"?refAmt(x):+x.amt||0),"amt "+(k==="w"?"out":"in")));al.append(r)});
+  ap.append(al);cols.append(rp,ap);m.append(cols);
+}
+function vPerson(m,pid){
+  const p=data[pid];if(!p){view=backTo;return render()}
+  const recs=ledger(pid),eggs=recs.reduce((s,r)=>s+(+r.eggs||0),0),refs=refsOf(pid),out=sumOf(outsOf(pid));
+  m.append(btn("‹ Back",()=>go(backTo),"back"));
+  const h=el("div",null,"phead"),ht=el("div");ht.append(el("h2",p.name),el("div",T("Deposited")+" "+nice(p.date)+(p.time?", "+fmtTime(p.time):"")+" · "+T("invested for")+" "+daysSince(p.date),"hint"));
+  h.append(avatar(pid,true),ht);m.append(h);
+  const acts=el("div",null,"row");
+  const pen='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>';
+  const eb=btn(" Edit",()=>personForm(pid));eb.insertAdjacentHTML("afterbegin",pen);
+  acts.append(btn("Withdraw",()=>cashForm(pid),"btn pri"),btn("New hen",()=>henForm(pid)),btn("Correct a day",()=>eggForm(pid)),btn("Add referral",()=>refForm(pid)),btn("Share statement",()=>shareSheet(pid)),eb);m.append(acts);
+  const k=el("div",null,"kpis");
+  k.append(kpi("Balance",rs(balance(pid)),[el("span","Eggs "+rs(sumOf(recs))+(refs.length?" + referral "+rs(refSum(refs)):""))],"hero"),kpi("Earning per day",rs(todayEarn(pid))),kpi("Hens",String(p.hens),mix(henMix(p).d,henMix(p).f)),kpi("Eggs so far",eggs.toLocaleString("en-PK")),kpi("Withdrawn",rs(out)));
+  m.append(k);
+  const cols=el("div",null,"cols");
+  const cp=panel("Last 30 days");cp.append(chart(series([pid],addDays(dueDay(),-29),dueDay()),pid));
+  const fp=panel("Details"),dl_=el("dl",null,"facts");
+  [["Hens",henLabel(p)],["Eggs per day",p.per+(henMix(p).d&&henMix(p).f?" (Desi "+dayEggs(p).de+", Farm "+dayEggs(p).fe+")":"")],["Rate per egg",rateLabel(p)],["Eggs amount",rs(sumOf(recs))],...(p.ref||refs.length?[["Referral amount",rs(refSum(refs))]]:[]),["Total withdrawn",rs(out)]].forEach(([a,b])=>dl_.append(el("dt",a),el("dd",b)));
+  fp.append(dl_);cols.append(cp,fp);m.append(cols);
+  if((p.adds||[]).length){const hp2=panel("Hens added",btn("+ New hen",()=>henForm(pid),"btn sm")),hl2=el("div",null,"list");
+    p.adds.slice().sort((x,y)=>String(x.date).localeCompare(String(y.date))).forEach(a=>{const r=el("div",null,"li"),g=el("div",null,"grow"),n=a.d||a.f;
+      g.append(el("div",n+" "+(a.d?"Desi":"Farm")+" hen"+(n===1?"":"s"),"t"),el("div",nice(a.date)+" · +"+a.e+" eggs/day","s"));
+      r.append(g,btn("Delete",()=>delHen(pid,a.id),"btn sm danger"));hl2.append(r)});
+    hp2.append(hl2);m.append(hp2)}
+  if(p.ref||refs.length){
+    const rp=panel("Referral eggs",btn("+ Add",()=>refForm(pid),"btn sm")),rl=el("div",null,"list");
+    const ids=ofKind("g-",pid).sort((x,y)=>String(data[x].date).localeCompare(String(data[y].date)));
+    if(!ids.length)rl.append(el("p","No referrals yet.","muted"));
+    ids.forEach(id=>{const v=data[id],r=el("div",null,"li"),g=el("div",null,"grow");
+      g.append(el("div",v.who||"Unnamed","t"),el("div",v.eggs+" × "+rs(refRate(v))+(v.daily?" every day since "+short(v.date):" on "+short(v.date)),"s"));
+      const a=el("div",null,"row");a.append(btn("Edit",()=>refForm(pid,id),"btn sm"),btn("Delete",()=>confirmDel("Delete referral?",(v.who||"Unnamed")+": "+rs(refAmt(v)),async()=>{await put(id,null);toast("Referral deleted")}),"btn sm danger"));
+      r.append(g,el("span",rs(refAmt(v)),"amt in"),a);rl.append(r)});
+    const tot=el("div",null,"li");tot.append(el("span","Subtotal","grow muted"),el("span",refs.reduce((s,v)=>s+refEggs(v),0)+" eggs · "+rs(refSum(refs)),"amt"));
+    rp.append(rl,tot);m.append(rp);
+  }
+  const items=[...recs,...[...ofKind("g-",pid),...ofKind("w-",pid)].map(id=>({...data[id],id,...(id[0]==="g"?{eggs:refEggs(data[id]),amt:refAmt(data[id])}:{})}))].sort((x,y)=>String(y.date).localeCompare(String(x.date)));
+  const hp=panel("History",el("span",items.length+" "+T("entries"),"hint")),hl=el("div",null,"list");
+  items.slice(0,histAll?items.length:25).forEach(v=>{const id=v.id||"",k=id[0],r=el("div",null,"li"),g=el("div",null,"grow"),t=el("div",null,"t");
+    t.append(nice(v.date)+" ");
+    t.append(el("span",k==="w"?"withdrawal":k==="g"?"referral":k==="r"?"corrected":"auto","tagx "+(k==="w"?"w":k==="g"?"g":k==="r"?"":"auto")));
+    g.append(t,el("div",k==="w"?"Cash taken out":k==="g"?(v.who||"Unnamed")+" · "+v.eggs+" eggs"+(v.daily?" (daily)":""):v.eggs+" eggs","s"));
+    r.append(g,el("span",(k==="w"?"− ":"")+rs(+v.amt||0),"amt"+(k==="w"?" out":"")));
+    if(v.auto)r.append(btn("Fix",()=>eggForm(pid,v.date),"btn sm"));
+    else if(k!=="g")r.append(btn("Delete",()=>confirmDel("Delete entry?",nice(v.date)+": "+rs(+v.amt||0),async()=>{await put(id,null);toast("Entry deleted")}),"btn sm danger"));
+    hl.append(r)});
+  if(!items.length)hl.append(el("p","No entries yet. The first eggs are added at 9:15 pm on the deposit date.","muted"));
+  hp.append(hl);if(items.length>25)hp.append(btn(histAll?"Show fewer":"Show all "+items.length,()=>{histAll=!histAll;render()},"btn sm"));
+  m.append(hp);
+  const dz=el("div",null,"row");dz.append(btn("Delete depositor",()=>removePerson(pid),"btn danger"));m.append(dz);
+}
+function months(){
+  const ids=people();if(!ids.length)return[];
+  let first=ids.map(p=>data[p].date).filter(Boolean).sort()[0]||today();const out=[];let cur=dueDay().slice(0,7);
+  for(let i=0;i<120&&cur>=first.slice(0,7);i++){out.push(cur);const [y,mm]=cur.split("-").map(Number);const d=new Date(Date.UTC(y,mm-2,1));cur=d.toISOString().slice(0,7)}
+  return out;
+}
+function reportRows(mo){
+  const [y,mm]=mo.split("-").map(Number),from=mo+"-01",end=new Date(Date.UTC(y,mm,0)).toISOString().slice(0,10),to=end<dueDay()?end:dueDay();
+  const rows=people().filter(pid=>data[pid].date<=to).map(pid=>{const s=series([pid],from,to),
+    eggAmt=sumOf(ledger(pid).filter(r=>r.date>=from&&r.date<=to)),refA=refsOf(pid).reduce((a,v)=>a+refAmtTo(v,to)-refAmtTo(v,addDays(from,-1)),0);
+    return{pid,name:data[pid].name,eggs:s.reduce((a,d)=>a+d.eggs,0),eggAmt,refA,out:s.reduce((a,d)=>a+d.out,0),bal:balanceTo(pid,to)}});
+  return{rows,from,to};
+}
+function vReport(m){
+  const ms=months();
+  const h=el("div",null,"vhead"),hd=el("div");hd.append(el("div","Monthly report","eyebrow"),el("h2",ms.length?monthName(reportMonth&&ms.includes(reportMonth)?reportMonth:ms[0]):"Report"));h.append(hd);m.append(h);
+  if(!ms.length){m.append(emptyState(ready?"Add a depositor to see monthly reports.":"Loading your records…"));return}
+  if(!reportMonth||!ms.includes(reportMonth))reportMonth=ms[0];
+  const [,s]=field("Month","",reportMonth,ms.map(x=>[x,monthName(x)]));s.id="month";s.setAttribute("aria-label","Month");s.style.width="auto";s.onchange=()=>{reportMonth=s.value;render()};
+  const {rows,from,to}=reportRows(reportMonth),T=rows.reduce((a,r)=>({eggs:a.eggs+r.eggs,eggAmt:a.eggAmt+r.eggAmt,refA:a.refA+r.refA,out:a.out+r.out,bal:a.bal+r.bal}),{eggs:0,eggAmt:0,refA:0,out:0,bal:0});
+  const text=["*Egg Ledger · "+monthName(reportMonth)+"*",short(from)+" to "+short(to),""].concat(rows.map(r=>r.name+": "+r.eggs+" eggs, "+rs(r.eggAmt+r.refA)+" earned, "+rs(r.out)+" withdrawn, balance "+rs(r.bal)),["","Total earned: "+rs(T.eggAmt+T.refA),"Total withdrawn: "+rs(T.out),"*Total balance: "+rs(T.bal)+"*"]).join("\n");
+  const bar=el("div",null,"row");bar.append(s,btn("Copy report",()=>copyText(text,"Report copied")),btn("Download CSV",()=>saveFile("egg-ledger-"+reportMonth+".csv",csv([["Name","Eggs","Egg amount","Referral","Withdrawn","Balance at month end"],...rows.map(r=>[r.name,r.eggs,r.eggAmt.toFixed(2),r.refA.toFixed(2),r.out.toFixed(2),r.bal.toFixed(2)]),["Total",T.eggs,T.eggAmt.toFixed(2),T.refA.toFixed(2),T.out.toFixed(2),T.bal.toFixed(2)]]))));
+  m.append(bar);
+  const k=el("div",null,"kpis");k.append(kpi("Earned this month",rs(T.eggAmt+T.refA),null,"hero"),kpi("Eggs",T.eggs.toLocaleString("en-PK")),kpi("Withdrawn",rs(T.out)),kpi("Balance at month end",rs(T.bal)));m.append(k);
+  const p=panel(short(from)+" – "+short(to)),w=el("div",null,"tablewrap"),t=el("table"),th=el("thead"),tb=el("tbody"),tf=el("tfoot");
+  const tr=(cells,tag)=>{const r=el("tr");cells.forEach(c=>r.append(el(tag||"td",c)));return r};
+  th.append(tr(["Name","Eggs","Egg amount","Referral","Withdrawn","Balance"],"th"));
+  rows.forEach(r=>tb.append(tr([r.name,r.eggs.toLocaleString("en-PK"),rs(r.eggAmt),rs(r.refA),rs(r.out),rs(r.bal)])));
+  tf.append(tr(["Total",T.eggs.toLocaleString("en-PK"),rs(T.eggAmt),rs(T.refA),rs(T.out),rs(T.bal)]));
+  t.append(th,tb,tf);w.append(t);p.append(w);m.append(p);
+}
+function themeSheet(){
+  const cur=()=>THEME_IDS.includes(lsGet("egg-theme"))?lsGet("egg-theme"):"auto",list=el("div",null,"themes"),bs=[];
+  const tb=(id,name,sw)=>{const b=btn("",()=>{lsSet("egg-theme",id);applyMode(id);bs.forEach(x=>x[1].setAttribute("aria-pressed",String(x[0]===id)))},"theme");b.setAttribute("aria-pressed",String(id===cur()));b.append(sw,el("span",name));bs.push([id,b]);return b};
+  list.append(tb("auto","Auto",el("span",null,"sw auto")));
+  THEMES.forEach(([g,items])=>{list.append(el("span",g,"tgroup"));items.forEach(([id,name,bg,card,acc])=>{const sw=el("span",null,"sw");sw.style.background=bg;const i1=el("i"),i2=el("i");i1.style.background=card;i2.style.background=acc;sw.append(i1,i2);list.append(tb(id,name,sw))})});
+  modal("Theme",[list],[["Done",null,"pri"]]);
+}
+function vAnalytics(m){
+  const ids=people();
+  const h=el("div",null,"vhead"),hd=el("div");hd.append(el("div","Analytics","eyebrow"),el("h2","Break-even & earnings"));h.append(hd);m.append(h);
+  if(!ids.length){m.append(emptyState(ready?"Add a depositor to see analytics.":"Loading your records…"));return}
+  /* break-even per person */
+  const bp=panel("Break-even"),grid=el("div",null,"grid");
+  bp.append(el("p","Each day's earning (eggs and referral) is deducted from the investment. Withdrawals do not change it. A new hen adds its investment.","hint"));
+  ids.forEach(pid=>{
+    const p=data[pid],I=invOf(p),E=inflow(pid),rem=Math.round((I-E)*100)/100,daily=todayEarn(pid);
+    const c=el("article",null,"mcard");c.style.setProperty("--c",colorOf(pid));
+    const mh=el("div",null,"mh"),nm=btn("",()=>go("p:"+pid),"nm");nm.append(el("h3",p.name),el("div","Open full page ›","hint"));nm.setAttribute("aria-label","Open "+p.name);
+    mh.append(avatar(pid),nm,btn(I>0?"Edit investment":"Set investment",()=>invForm(pid),"btn sm"));
+    const mb=el("div",null,"mb");
+    if(I<=0){mb.append(el("p","Investment not set. Tap Set investment to start counting.","hint"));c.append(mh,mb);grid.append(c);return}
+    const pct=Math.min(100,Math.round(E/I*1000)/10),bar=el("div",null,"bar"),i=el("i");i.style.width=Math.max(1,pct)+"%";bar.append(i);
+    const dl_=el("dl",null,"facts"),rowsF=[["Investment",rs(I)],["Earned so far",rs(E)],["Daily earning",rs(daily)],["Recovered",pct+"%"]];
+    if(rem>0&&daily>0){const dd=Math.ceil(rem/daily);rowsF.push(["Break-even in","About "+dd+" day"+(dd===1?"":"s")+" · "+nice(addDays(today(),dd))])}
+    rowsF.forEach(([x,y])=>dl_.append(el("dt",x),el("dd",y)));
+    mb.append(bar,dl_);if(rem<=0)mb.append(el("span","Break-even reached","tagx g"));
+    const tot=el("div",null,"mtotal");tot.append(el("span",rem>0?"Remaining":"Additional profit"),el("b",rs(Math.abs(rem))));
+    if(rem<=0){tot.style.background="var(--leaf)";tot.style.color="#fff"}
+    c.append(mh,mb,tot);grid.append(c)});
+  bp.append(grid);m.append(bp);
+  /* last 30 days, each person */
+  const to=dueDay(),from=addDays(to,-29);
+  const rows=ids.map(pid=>({pid,amt:series([pid],from,to).reduce((a,x)=>a+x.amt,0)})).sort((x,y)=>y.amt-x.amt),sum=rows.reduce((a,x)=>a+x.amt,0);
+  const lp=panel("Last 30 days · each person",el("span",short(from)+" – "+short(to),"hint")),ll=el("div",null,"list");
+  rows.forEach(x=>{const r=btn("",()=>go("p:"+x.pid),"li"),g=el("div",null,"grow");g.append(el("div",data[x.pid].name,"t"));r.append(avatar(x.pid),g,el("span",rs(x.amt),"amt"));ll.append(r)});
+  const tot=el("div",null,"li");tot.append(el("span","Total","grow t"),el("span",rs(sum),"amt"));ll.append(tot);
+  lp.append(ll);m.append(lp);
+}
+function vHistory(m){
+  const all=Object.keys(data).filter(i=>i.startsWith("h-")).sort().reverse();
+  const h=el("div",null,"vhead"),hd=el("div");hd.append(el("div","History","eyebrow"),el("h2","All changes"));h.append(hd);m.append(h);
+  const bar=el("div",null,"row");
+  bar.append(segc([["all","All"],["add","Added"],["edit","Edited"],["del","Deleted"]],histFilter,v=>{histFilter=v;histN=40;render()}));
+  if(all.length){
+    bar.append(btn("Download CSV",()=>{
+      const rows=[["Time","Action","Type","Name","Field","From","To"]];
+      all.slice().reverse().forEach(id=>{const x=data[id],ts=new Date(x.ts).toLocaleString("en-GB");
+        (x.d.length?x.d:[["","",""]]).forEach(([l,f,t])=>rows.push([ts,x.a,HL[x.k],x.nm,l,f,t]))});
+      saveFile("egg-ledger-history.csv",csv(rows));
+    },"btn sm"));
+    bar.append(btn("Clear history",()=>confirmDel("Clear history?","All history entries will be removed. Your ledger data is not changed.",async()=>{
+      const next={...data};
+      for(const id of all){delete next[id];if(col)await col.doc(id).delete()}
+      if(!col)lsSet(KEY,JSON.stringify(next));
+      setData(next);toast("History cleared");
+    }),"btn sm danger"));
+  }
+  m.append(bar);
+  const list=all.filter(i=>histFilter==="all"||data[i].a===histFilter);
+  const p=panel("Change log",el("span",list.length+" "+T("entries"),"hint")),l=el("div",null,"list");
+  if(!list.length)p.append(emptyState("No changes recorded yet. Every add, edit and delete from now on will show here."));
+  const hv=(lab,v)=>{v=String(v);return lab==="Hens"?v.replace(/Desi|Farm/g,w=>T(w)):T(v)};
+  list.slice(0,histN).forEach(id=>{
+    const x=data[id],r=el("div",null,"li"),g=el("div",null,"grow"),t=el("div",null,"t");
+    t.append(T(HL[x.k])+(x.nm?" · "+x.nm:"")+" ");
+    t.append(el("span",x.a==="add"?"Added":x.a==="del"?"Deleted":"Edited","tagx "+(x.a==="add"?"g":x.a==="del"?"w":"")));
+    g.append(t);
+    const dx=el("div",null,"hx");
+    x.d.forEach(([lab,fr,to])=>{
+      const row=el("div",null,"s");row.append(T(lab)+": ");
+      if(x.a==="edit"){if(fr!==""){row.append(el("span",hv(lab,fr),"fr"));row.append(" → ")}row.append(el("span",hv(lab,to),"to"))}
+      else row.append(el("span",hv(lab,x.a==="del"?fr:to),x.a==="del"?"fr":"to"));
+      dx.append(row)});
+    g.append(dx,el("div",new Date(x.ts).toLocaleString("en-GB",{day:"numeric",month:"short",year:"numeric",hour:"numeric",minute:"2-digit",hour12:true}),"s"));
+    r.append(g);l.append(r)});
+  p.append(l);
+  if(list.length>histN)p.append(btn("Show more",()=>{histN+=40;render()},"btn sm"));
+  m.append(p);
+}
+function langSheet(){
+  const list=el("div",null,"themes");let close;
+  [["en","English"],["rur","Roman Urdu"],["ur","اردو (Urdu)"]].forEach(([id,name])=>{
+    const b=btn("",()=>{lang=id;lsSet("egg-lang",id);applyLang();render();close&&close()},"theme");
+    b.setAttribute("aria-pressed",String(id===lang));b.append(el("span",name));list.append(b)});
+  close=modal("Language",[list],[["Done",null,"pri"]]);
+}
+function setStatus(m){statusMsg=m;$("status").textContent=T(m)}
+/* ---------- shell ---------- */
+const TABS=[["home","Home","home"],["overview","Overview","chart"],["report","Report","report"],["analytics","Analytics","pulse"],["history","History","clock"]];
+function go(v){if(v.startsWith("p:")&&!view.startsWith("p:"))backTo=view;view=v;histAll=false;render();scrollTo(0,0)}
+function renderTabs(){
+  const t=$("tabs"),cur=view.startsWith("p:")?backTo:view;t.replaceChildren();
+  TABS.forEach(([v,label,ic])=>{const b=btn("",()=>go(v),"tab");b.setAttribute("role","tab");b.setAttribute("aria-selected",String(v===cur));b.innerHTML=ICON[ic];b.append(el("span",label));t.append(b)});
+}
+function render(){
+  const a=document.activeElement,fid_=a&&a.id,sel=a&&a.selectionStart;
+  const m=$("main");m.replaceChildren();renderTabs();
+  if(view==="home")vHome(m);else if(view==="overview")vOverview(m);else if(view==="report")vReport(m);else if(view==="analytics")vAnalytics(m);else if(view==="history")vHistory(m);else if(view.startsWith("p:"))vPerson(m,view.slice(2));
+  if(fid_&&$(fid_)&&$(fid_)!==a){const x=$(fid_);x.focus();try{if(sel!=null)x.setSelectionRange(sel,sel)}catch(e){}}
+  paintNext();
+  const ab=$("alertBtn"),sb=$("soundBtn"),thb=$("themeBtn");thb.innerHTML=ICON.palette;$("langBtn").innerHTML=ICON.globe;$("status").textContent=T(statusMsg);ab.innerHTML=notifyOn?ICON.bell:ICON.bellOff;ab.setAttribute("aria-pressed",String(notifyOn));sb.innerHTML=sound?ICON.snd:ICON.sndOff;sb.setAttribute("aria-pressed",String(sound));
+}
+function paintNext(){
+  const now=new Date(),t=new Date(now);t.setHours(21,15,0,0);if(now>=t)t.setDate(t.getDate()+1);
+  const mins=Math.round((t-now)/60000),h=Math.floor(mins/60),mm=mins%60;
+  $("next").textContent=T("Next eggs in")+" "+(h?h+"h ":"")+mm+"m · "+T("daily at 9:15 pm");
+}
+
+/* ---------- daily alert ---------- */
+const NK="star-notify",LK="star-last-alert";
+let notifyOn=lsGet(NK)==="1";
+const LN=()=>window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.LocalNotifications;
+async function sysNotify(title,body){
+  try{
+    if(!("Notification"in window)||Notification.permission!=="granted")return false;
+    const o={body,tag:"egg-daily",renotify:true,vibrate:[200,100,200],silent:false};
+    if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration){const r=await navigator.serviceWorker.getRegistration();if(r){await r.showNotification(title,o);return true}}
+    new Notification(title,o);return true;
+  }catch(e){return false}
+}
+function alertUpdate(){
+  const day=dueDay();if(!notifyOn||lsGet(LK)===day)return;lsSet(LK,day);
+  const msg="Daily update done for "+nice(day)+".\nEggs and referral amounts are added.\nGrand total: "+rs(totals().grand);
+  if(!LN()&&document.visibilityState!=="visible")sysNotify("Egg Ledger: daily update",msg);
+  try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+  tone([523,784,1047],.09);note("Daily update",msg);
+}
+async function phoneAlert(on,ask){
+  const ln=LN();if(!ln)return"none";
+  try{
+    if(!on){await ln.cancel({notifications:[{id:915}]});return"off"}
+    let p=await ln.checkPermissions();
+    if(p.display!=="granted"&&ask)p=await ln.requestPermissions();
+    if(p.display!=="granted")return"denied";
+    await ln.cancel({notifications:[{id:915}]});
+    await ln.schedule({notifications:[{id:915,title:"Egg Ledger",body:"Daily update done. Eggs and referral amounts are added.",schedule:{on:{hour:21,minute:15},allowWhileIdle:true}}]});
+    return"on";
+  }catch(e){return"error"}
+}
+async function toggleAlert(){
+  notifyOn=!notifyOn;lsSet(NK,notifyOn?"1":"0");render();
+  const r=await phoneAlert(notifyOn,true);
+  if(!notifyOn)return;
+  lsSet(LK,dueDay());
+  if(r==="on")note("Daily alert is on","Every day at 9:15 pm you will get a notification on your phone, even when the app is closed.");
+  else if(r==="denied")note("Allow notifications","Notifications are blocked. Turn them on for Egg Ledger in your phone settings, then switch the alert on again.");
+  else{try{if("Notification"in window&&Notification.permission==="default")await Notification.requestPermission()}catch(e){}
+    note("Daily alert is on","At 9:15 pm you get a popup with sound and vibration while the app is running.\nIf the app is fully closed, the alert is shown the moment you open it again.")}
+}
+if(notifyOn)setTimeout(()=>phoneAlert(true,false),1500);
+$("alertBtn").onclick=toggleAlert;$("langBtn").onclick=langSheet;$("themeBtn").onclick=themeSheet;$("soundBtn").onclick=()=>{sound=!sound;lsSet("egg-sound",sound?"1":"0");render();toast(sound?"Sounds on":"Sounds off")};
+let shown=dueDay();
+const tick=()=>{paintNext();if(ready&&dueDay()!==shown){shown=dueDay();cache={};render();alertUpdate()}};
+setInterval(tick,15000);document.addEventListener("visibilitychange",tick);
+
+/* ---------- boot ---------- */
+function start(msg){ready=true;setStatus(msg);render();alertUpdate()}
+function local(){try{data=JSON.parse(lsGet(KEY))||{}}catch(e){data={}}cache={};start((window.AndroidBridge||window.Capacitor)?"Records are saved on this phone.":"Records are saved in this browser only.")}
+render();
+(async()=>{
+  if(!window.claude)return local();
+  try{
+    claude.use("downloads").then(x=>dl=x).catch(()=>{});
+    const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+    const uid=user&&await user.id();
+    if(!db||!uid)return local();
+    col=db.collection("data/users/"+uid);
+    const slow=setTimeout(()=>{if(!ready)setStatus("Cannot reach your records. Check your internet.")},10000);
+    col.onSnapshot(snap=>{
+      const n={};snap.docs.forEach(d=>n[d.id]=d.data());data=n;cache={};
+      if(!snap.metadata.fromCache&&!ready){clearTimeout(slow);start("Saved online. Only you can see your records.")}else render();
+    },()=>{clearTimeout(slow);ready=false;setStatus("Records could not load. Reopen the page.")});
+  }catch(e){local()}
+})();
+})();
+</script>
+
+</body></html>
